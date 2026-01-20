@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobat Pembeli - My Solidarity Dashboard</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { background: #050505; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .sidebar-active { background: linear-gradient(90deg, rgba(239, 68, 68, 0.15) 0%, transparent 100%); border-left: 4px solid #ef4444; color: white; }
+        .card-order:hover { border-color: rgba(239, 68, 68, 0.4); transform: translateY(-5px); transition: all 0.3s ease; }
+        .text-gradient-gold { background: linear-gradient(90deg, #ffd700, #b8860b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        [x-cloak] { display: none !important; }
+    </style>
+
+    <script>
+        // PROTEKSI HALAMAN
+        if (localStorage.getItem('role') !== 'user') {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body x-data="userEngine()" class="flex min-h-screen">
+
+    <aside class="w-72 glass border-r border-white/5 flex flex-col p-8 fixed h-full z-50">
+        <div class="mb-12 text-center">
+            <div class="neon-logo mb-6 cursor-pointer" onclick="window.location.href='index.html'">
+                <img src="sobat.png" class="w-16 h-16 object-contain mx-auto">
+            </div>
+            <h2 class="text-[10px] font-black uppercase text-red-500 italic tracking-[0.2em]" x-text="userName">Sobat Pembeli</h2>
+            <p class="text-[8px] text-gray-500 font-bold mt-1 uppercase italic">Citizen Hub Sidoarjo</p>
+        </div>
+
+        <nav class="flex-1 space-y-4">
+            <button @click="tab = 'history'" :class="tab === 'history' ? 'sidebar-active' : 'text-gray-500'" class="w-full flex items-center space-x-4 p-4 rounded-xl transition font-bold text-[10px] uppercase tracking-widest text-left outline-none">
+                <i class="fas fa-history"></i><span>Riwayat Belanja</span>
+            </button>
+            <button @click="tab = 'rewards'" :class="tab === 'rewards' ? 'sidebar-active' : 'text-gray-500'" class="w-full flex items-center space-x-4 p-4 rounded-xl transition font-bold text-[10px] uppercase tracking-widest text-left outline-none">
+                <i class="fas fa-gift"></i><span>Klaim Poin</span>
+            </button>
+            <button @click="tab = 'support'" :class="tab === 'support' ? 'sidebar-active' : 'text-gray-500'" class="w-full flex items-center space-x-4 p-4 rounded-xl transition font-bold text-[10px] uppercase tracking-widest text-left outline-none">
+                <i class="fas fa-handshake-angle"></i><span>Pusat Sengketa</span>
+            </button>
+            <a href="index.html#marketplace" class="block p-4 text-gray-500 hover:text-white transition font-bold text-[10px] uppercase tracking-widest flex items-center group">
+                <i class="fas fa-arrow-left mr-3 group-hover:-translate-x-1 transition-transform"></i>Lanjut Belanja
+            </a>
+        </nav>
+
+        <button @click="logout()" class="w-full p-4 border border-red-600/20 text-red-600 font-bold uppercase text-[10px] rounded-2xl transition hover:bg-red-600 hover:text-white shadow-lg italic">
+            Keluar Sistem
+        </button>
+    </aside>
+
+    <main class="ml-72 flex-1 p-16 relative">
+        <header class="flex justify-between items-start mb-16">
+            <div class="text-left">
+                <h1 class="text-5xl font-black italic uppercase tracking-tighter leading-none">My <span class="text-red-600 italic">Solidarity</span></h1>
+                <p class="text-gray-500 text-xs mt-4 italic max-w-lg leading-relaxed">Matur Nuwun, <span class="text-white" x-text="userName"></span>! Jejak dukunganmu untuk UMKM Sidoarjo.</p>
+            </div>
+
+            <div class="relative" x-data="{ openProfile: false }">
+                <button @click="openProfile = !openProfile" class="glass pl-6 pr-3 py-3 rounded-2xl border-white/10 flex items-center space-x-4 hover:border-red-600/50 transition-all outline-none">
+                    <div class="text-right">
+                        <p class="text-[10px] font-black text-white italic leading-none" x-text="userName"></p>
+                        <p class="text-[7px] font-bold text-yellow-500 uppercase tracking-widest mt-1">Status: Sobat VVIP <i class="fas fa-crown ml-1"></i></p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-user-tag text-red-600 text-xs"></i>
+                    </div>
+                </button>
+                <div x-show="openProfile" @click.away="openProfile = false" x-transition x-cloak class="absolute right-0 mt-4 w-64 glass p-6 rounded-[2rem] border-red-600/20 z-[100] shadow-2xl text-left">
+                    <p class="text-[8px] font-black uppercase text-gray-500 mb-4 tracking-widest">ID Rahasia Warga</p>
+                    <div class="bg-black/40 p-4 rounded-xl border border-white/5 flex justify-between items-center">
+                        <span class="text-[11px] font-black text-white tracking-widest italic" x-text="showSecret ? userID : '••••••••••••'"></span>
+                        <button @click="showSecret = !showSecret" class="text-gray-500 hover:text-red-500 transition outline-none"><i class="fas" :class="showSecret ? 'fa-eye-slash' : 'fa-eye'"></i></button>
+                    </div>
+                    <p class="text-[7px] text-gray-600 italic mt-4 leading-relaxed">Tunjukkan ID ini untuk klaim diskon di merchant fisik.</p>
+                    <hr class="my-4 border-white/5">
+                    <button @click="tab = 'settings'; openProfile = false" class="w-full text-left text-[9px] font-black uppercase text-gray-400 hover:text-red-600 transition flex items-center italic outline-none">
+                        <i class="fas fa-cog mr-2"></i> Pengaturan Akun
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div x-show="tab === 'history'" x-transition>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16 text-left">
+                <div class="glass p-10 rounded-[3rem] border-yellow-600/10 relative overflow-hidden group">
+                    <div class="absolute -right-4 -top-4 text-yellow-500/10 text-8xl"><i class="fas fa-coins"></i></div>
+                    <p class="text-[9px] font-black uppercase text-gray-500 italic mb-2 tracking-widest">Solidaritas Point</p>
+                    <h3 class="text-4xl font-black italic text-gradient-gold leading-none">4,250</h3>
+                </div>
+                <div class="glass p-10 rounded-[3rem] border-white/5">
+                    <p class="text-[9px] font-black uppercase text-gray-500 italic mb-2 tracking-widest">UMKM Terbantu</p>
+                    <h3 class="text-4xl font-black italic text-white leading-none">12</h3>
+                </div>
+                <div class="glass p-10 rounded-[3rem] border-white/5">
+                    <p class="text-[9px] font-black uppercase text-gray-500 italic mb-2 tracking-widest">Total Belanja</p>
+                    <h3 class="text-4xl font-black italic text-white leading-none tracking-tighter">Rp 2.1M</h3>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6">
+                <template x-for="h in orders" :key="h.id">
+                    <div class="glass p-10 rounded-[3.5rem] card-order flex flex-wrap justify-between items-center border-white/5 text-left">
+                        <div class="flex items-center space-x-8">
+                            <div class="w-16 h-16 bg-white/5 rounded-[1.8rem] flex items-center justify-center text-red-600 text-2xl shadow-inner border border-white/5"><i class="fas" :class="h.icon"></i></div>
+                            <div class="text-left">
+                                <span class="text-[9px] font-black text-gray-600 uppercase tracking-widest italic" x-text="h.id + ' • ' + h.date"></span>
+                                <h4 class="text-2xl font-black italic uppercase text-white tracking-tighter leading-none mt-1" x-text="h.item"></h4>
+                                <p class="text-xl font-black text-red-600 italic mt-2" x-text="'Rp ' + h.price"></p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end gap-3 text-right">
+                            <span class="text-[9px] font-black uppercase tracking-widest italic underline underline-offset-4 decoration-2" :class="h.color" x-text="h.status"></span>
+                            <div class="flex gap-2">
+                                <button @click="openReview(h.item)" x-show="h.status === 'Selesai'" class="bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 px-6 py-3 rounded-2xl text-[9px] font-black uppercase tracking-widest hover:bg-yellow-500 transition-all italic">Ulasan</button>
+                                <button class="bg-white/5 border border-white/10 px-6 py-3 rounded-2xl text-[9px] font-black uppercase tracking-widest hover:bg-red-600 transition-all italic">Lacak</button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <div x-show="tab === 'settings'" x-transition x-cloak class="max-w-xl mx-auto text-left">
+            <h3 class="text-3xl font-black italic uppercase tracking-tighter mb-8">Ubah <span class="text-red-600 italic">Password</span></h3>
+            <div class="glass p-10 rounded-[3rem] border-red-600/10 space-y-6">
+                <div>
+                    <label class="text-[9px] font-black uppercase text-gray-500 italic mb-2 block tracking-widest">Password Saat Ini</label>
+                    <input type="password" x-model="changePass.old" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none focus:border-red-600 transition font-bold">
+                </div>
+                <div>
+                    <label class="text-[9px] font-black uppercase text-gray-500 italic mb-2 block tracking-widest">Password Baru</label>
+                    <input type="password" x-model="changePass.new" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none focus:border-red-600 transition font-bold">
+                </div>
+                <button @click="selfResetPassword()" class="w-full bg-red-600 py-6 rounded-3xl font-black uppercase text-[10px] tracking-widest shadow-xl italic">Simpan Perubahan</button>
+            </div>
+        </div>
+
+        <div x-show="tab === 'support'" x-transition x-cloak class="max-w-2xl mx-auto text-left">
+            <h3 class="text-3xl font-black italic uppercase tracking-tighter mb-8">Pusat <span class="text-red-600 italic">Sengketa</span></h3>
+            <form @submit.prevent="submitTicket" class="glass p-10 rounded-[4rem] border-red-600/10 space-y-6">
+                <div>
+                    <label class="text-[10px] font-black uppercase text-gray-500 italic mb-2 block tracking-widest">Pilih Transaksi Bermasalah</label>
+                    <select x-model="newTicket.inv" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none italic font-bold appearance-none cursor-pointer">
+                        <option value="" class="bg-black">-- Pilih Invoice --</option>
+                        <template x-for="h in orders" :key="h.id">
+                            <option :value="h.id" class="bg-black" x-text="h.id + ' - ' + h.item"></option>
+                        </template>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] font-black uppercase text-gray-500 italic mb-2 block tracking-widest">Kategori Masalah</label>
+                    <select x-model="newTicket.type" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none italic font-bold appearance-none cursor-pointer">
+                        <option value="Kualitas" class="bg-black">Kualitas Barang Tidak Sesuai</option>
+                        <option value="Pengiriman" class="bg-black">Barang Belum Sampai</option>
+                        <option value="Layanan" class="bg-black">Layanan Mitra Tidak Sopan</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] font-black uppercase text-gray-500 italic mb-2 block tracking-widest">Detail Kronologi Kejadian</label>
+                    <textarea x-model="newTicket.msg" required class="w-full bg-white/5 border border-white/10 p-6 rounded-[2.5rem] text-white h-40 outline-none italic" placeholder="Ceritakan kejadian selengkap mungkin..."></textarea>
+                </div>
+                <button type="submit" class="w-full bg-red-600 py-7 rounded-[2.5rem] font-black uppercase text-xs tracking-[0.2em] shadow-2xl shadow-red-900/40 italic hover:bg-white hover:text-black transition-all">Kirim Ke Mediasi Admin</button>
+            </form>
+        </div>
+    </main>
+
+    <div x-show="showReviewModal" class="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/95 backdrop-blur-md" x-cloak x-transition>
+        <div class="glass max-w-md w-full p-12 rounded-[4rem] border-red-500/20 text-left text-left">
+            <h3 class="text-2xl font-black uppercase italic mb-8 tracking-tighter">Beri <span class="text-red-600 italic">Ulasan</span></h3>
+            <div class="space-y-6">
+                <select id="rev-rating" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white italic font-bold appearance-none"><option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option></select>
+                <textarea id="rev-comment" class="w-full bg-white/5 border border-white/10 p-6 rounded-2xl text-white h-32 outline-none italic" placeholder="Kesan belanja Anda..."></textarea>
+                <button onclick="confirmReview()" class="w-full bg-red-600 py-5 rounded-3xl font-black uppercase text-xs tracking-widest italic">Kirim Ulasan</button>
+                <button @click="showReviewModal = false" class="w-full text-gray-600 text-[10px] font-black uppercase italic mt-2">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentItem = "";
+        function userEngine() {
+            return {
+                tab: 'history',
+                showSecret: false,
+                showReviewModal: false,
+                userName: localStorage.getItem('userName') || 'Warga Sidoarjo',
+                userID: localStorage.getItem('userID') || 'SBT-OFFLINE',
+                newTicket: { inv: '', type: 'Kualitas', msg: '' },
+                changePass: { old: '', new: '' },
+                orders: [
+                    { id: "SBT-INV-8821", item: "Sambal Madura Premium", price: "25.000", status: "Dikirim", date: "20/01/2026", color: "text-blue-500", icon: "fa-box-open" },
+                    { id: "SBT-INV-7710", item: "Jagung Manis Sedati", price: "50.000", status: "Selesai", date: "15/01/2026", color: "text-green-500", icon: "fa-check-double" }
+                ],
+                openReview(name) { currentItem = name; this.showReviewModal = true; },
+                submitTicket() {
+                    if(!this.newTicket.inv || !this.newTicket.msg) return alert("Mohon pilih invoice dan isi kronologi!");
+                    alert(`Tiket Pengaduan terkirim ke Command Center Admin.`);
+                    this.newTicket = { inv: '', type: 'Kualitas', msg: '' };
+                    this.tab = 'history';
+                },
+                selfResetPassword() {
+                    if(!this.changePass.old || !this.changePass.new) return alert("Mohon isi semua field!");
+                    let accounts = JSON.parse(localStorage.getItem('sobat_accounts')) || [];
+                    let idx = accounts.findIndex(a => a.id === this.userID);
+                    if (idx !== -1 && accounts[idx].password === this.changePass.old) {
+                        accounts[idx].password = this.changePass.new;
+                        localStorage.setItem('sobat_accounts', JSON.stringify(accounts));
+                        alert("Password Berhasil Diganti!");
+                        this.changePass = { old: '', new: '' };
+                    } else { alert("Password lama salah!"); }
+                },
+                logout() { localStorage.clear(); window.location.href = 'login.html'; }
+            }
+        }
+        function confirmReview() { alert(`Matur nuwun! Ulasan untuk "${currentItem}" telah diterbitkan.`); location.reload(); }
+    </script>
+</body>
+</html>

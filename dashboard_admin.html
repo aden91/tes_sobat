@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Command Center - SOBAT AI Sidoarjo</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { background: #050505; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .sidebar-active { background: linear-gradient(90deg, rgba(255, 51, 51, 0.2) 0%, transparent 100%); border-left: 4px solid #ff3333; color: white; }
+        .text-gradient { background: linear-gradient(90deg, #ff3333, #ffd700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .push-notification { animation: slideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(15px); border: 1px solid rgba(239, 68, 68, 0.3); z-index: 1000; }
+        
+        .neon-glow { filter: drop-shadow(0 0 8px rgba(255, 51, 51, 0.5)); }
+        [x-cloak] { display: none !important; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #ff3333; border-radius: 10px; }
+    </style>
+
+    <script>
+        if (localStorage.getItem('role') !== 'admin') { 
+            console.log("Admin Bypass for Testing");
+        }
+    </script>
+</head>
+<body class="flex min-h-screen" x-data="adminEngine()" x-init="initAdmin()">
+
+    <aside class="w-72 glass border-r border-white/5 flex flex-col p-8 fixed h-full z-50">
+        <div class="mb-12 text-center">
+            <div class="w-16 h-16 bg-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl shadow-red-900/40 neon-glow">
+                <i class="fas fa-elephant text-white text-2xl"></i>
+            </div>
+            <h2 class="text-[10px] font-black uppercase tracking-[0.3em] italic text-red-500">Super Admin</h2>
+            <p class="text-[7px] text-gray-600 font-bold mt-1 uppercase tracking-widest italic">Sidoarjo Control Center</p>
+        </div>
+
+        <nav class="space-y-4 flex-1">
+            <button @click="tab = 'database'" :class="tab === 'database' ? 'sidebar-active text-white' : 'text-gray-500'" class="w-full flex items-center space-x-4 p-4 rounded-xl transition font-bold text-[10px] uppercase tracking-widest outline-none italic">
+                <i class="fas fa-chart-pie"></i><span>Database Master</span>
+            </button>
+            <button @click="tab = 'verify'" :class="tab === 'verify' ? 'sidebar-active text-white' : 'text-gray-500'" class="w-full flex items-center space-x-4 p-4 rounded-xl transition font-bold text-[10px] uppercase tracking-widest text-left outline-none italic">
+                <i class="fas fa-user-check"></i><span>Verifikasi Mitra</span>
+            </button>
+            <button @click="tab = 'inventory'" :class="tab === 'inventory' ? 'sidebar-active text-white' : 'text-gray-500'" class="w-full flex items-center space-x-4 p-4 rounded-xl transition font-bold text-[10px] uppercase tracking-widest text-left outline-none italic">
+                <i class="fas fa-boxes-stacked"></i><span>Master Stok</span>
+            </button>
+            <button @click="tab = 'tickets'" :class="tab === 'tickets' ? 'sidebar-active text-white' : 'text-gray-500'" class="w-full flex items-center space-x-4 p-4 rounded-xl transition font-bold text-[10px] uppercase tracking-widest text-left outline-none italic">
+                <i class="fas fa-gavel"></i><span>Pusat Sengketa</span>
+            </button>
+            <button @click="tab = 'security'" :class="tab === 'security' ? 'sidebar-active text-white' : 'text-gray-500'" class="w-full flex items-center space-x-4 p-4 rounded-xl transition font-bold text-[10px] uppercase tracking-widest text-left outline-none italic">
+                <i class="fas fa-key"></i><span>Reset Password</span>
+            </button>
+        </nav>
+
+        <button onclick="localStorage.clear(); window.location.href='login.html'" class="w-full p-4 text-red-600 font-black text-[10px] uppercase tracking-widest border border-red-600/20 rounded-xl hover:bg-red-600 hover:text-white transition italic">
+            Log Out System
+        </button>
+    </aside>
+
+    <main class="ml-72 flex-1 p-12 text-left">
+        <header class="flex justify-between items-start mb-16">
+            <div>
+                <h1 class="text-4xl font-black italic uppercase tracking-tighter">Command <span class="text-red-600 italic">Center</span></h1>
+                <p class="text-gray-500 text-xs mt-2 italic">Monitoring Ekonomi & Keamanan Rakyat Sidoarjo.</p>
+            </div>
+            
+            <div class="flex space-x-3">
+                <button onclick="exportToExcel()" class="glass border-green-600/30 text-green-500 px-6 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-green-600 hover:text-white transition">Export Data</button>
+                <button onclick="exportToPDF()" class="bg-red-600 text-white px-6 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-red-700 transition shadow-lg">Laporan PDF</button>
+            </div>
+        </header>
+
+        <div x-show="tab === 'database'" x-transition class="space-y-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass p-10 rounded-[2.5rem] border-red-500/20">
+                    <p class="text-[9px] font-black uppercase text-gray-500 tracking-widest mb-4 italic">Perputaran Ekonomi</p>
+                    <h2 class="text-4xl font-black text-gradient italic">Rp 2.45M</h2>
+                </div>
+                <div class="glass p-10 rounded-[2.5rem]">
+                    <p class="text-[9px] font-black uppercase text-gray-500 tracking-widest mb-4 italic">Total Mitra Aktif</p>
+                    <h2 class="text-4xl font-black italic">1,284</h2>
+                </div>
+                <div class="glass p-10 rounded-[2.5rem] border-red-500/10">
+                    <p class="text-red-600 text-[9px] font-black uppercase tracking-widest mb-4 italic">AI Alert</p>
+                    <p class="text-xs italic text-gray-400 leading-relaxed italic">"Stabilitas ekonomi Sidoarjo dalam kondisi optimal."</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="glass p-10 rounded-[3rem] h-[350px]"><canvas id="growthChart"></canvas></div>
+                <div class="glass p-10 rounded-[3rem] h-[350px]"><canvas id="categoryChart"></canvas></div>
+            </div>
+        </div>
+
+        <div x-show="tab === 'verify'" x-transition x-cloak class="space-y-10">
+            <div class="glass rounded-[2.5rem] overflow-hidden">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-white/5 uppercase text-gray-500 font-black italic">
+                        <tr><th class="p-8">Usaha / ID</th><th class="p-8">Owner</th><th class="p-8 text-right">Aksi</th></tr>
+                    </thead>
+                    <tbody id="verify-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div x-show="tab === 'inventory'" x-transition x-cloak>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="inventory-grid"></div>
+        </div>
+
+        <div x-show="tab === 'tickets'" x-transition x-cloak class="space-y-8">
+            <div class="flex justify-between items-end mb-8">
+                <h3 class="text-3xl font-black italic uppercase tracking-tighter text-white">Sengketa <span class="text-red-600 italic">Warga</span></h3>
+                <span class="text-[9px] font-black text-gray-500 uppercase italic bg-white/5 px-4 py-2 rounded-full">3 Tiket Menunggu Mediasi</span>
+            </div>
+            <div class="grid grid-cols-1 gap-6">
+                <template x-for="t in tickets" :key="t.id">
+                    <div class="glass p-8 rounded-[3rem] border-red-500/20 flex justify-between items-center text-left transition hover:bg-white/[0.02]">
+                        <div class="flex items-center space-x-6">
+                            <div class="w-12 h-12 bg-red-600/10 rounded-2xl flex items-center justify-center border border-red-600/30"><i class="fas fa-exclamation-triangle text-red-600"></i></div>
+                            <div>
+                                <h4 class="text-lg font-black italic uppercase text-white tracking-tighter mb-1" x-text="t.title"></h4>
+                                <p class="text-[9px] text-gray-500 font-bold uppercase italic" x-text="t.inv + ' • Pelapor: ' + t.buyer"></p>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <button @click="startMediation(t.id)" class="bg-green-600 px-6 py-2 rounded-xl text-white text-[9px] font-black uppercase italic tracking-widest">Mediasi</button>
+                            <button @click="freezeMitra(t.seller)" class="bg-white/5 border border-white/10 px-6 py-2 rounded-xl text-gray-500 text-[9px] font-black uppercase italic tracking-widest">Freeze</button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <div x-show="tab === 'security'" x-transition x-cloak>
+            <h3 class="text-3xl font-black italic uppercase tracking-tighter text-white mb-8">Security <span class="text-red-600 italic">Override</span></h3>
+            <div class="glass p-10 rounded-[4rem] border-red-500/10 max-w-2xl">
+                <p class="text-xs text-gray-500 mb-8 italic">Gunakan panel ini untuk mereset password warga atau mitra Sidoarjo yang kehilangan akses.</p>
+                <div class="space-y-6">
+                    <div>
+                        <label class="text-[10px] font-black uppercase text-gray-500 italic mb-2 block tracking-widest">ID Rahasia User (SBT-XXXX)</label>
+                        <input type="text" x-model="resetForm.id" placeholder="Masukkan ID Lengkap" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white italic font-bold outline-none focus:border-red-600 transition">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black uppercase text-gray-500 italic mb-2 block tracking-widest">Password Baru</label>
+                        <input type="password" x-model="resetForm.newPass" placeholder="••••••••" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none focus:border-red-600 transition">
+                    </div>
+                    <button @click="adminResetPassword()" class="w-full bg-red-600 py-6 rounded-[2.5rem] font-black uppercase text-xs tracking-[0.2em] shadow-2xl shadow-red-900/40 italic hover:bg-white hover:text-black transition-all">Eksekusi Perubahan Password</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="push-notif-container" class="fixed top-10 right-10 z-[1000] flex flex-col gap-4"></div>
+
+    <script>
+        function adminEngine() {
+            return {
+                tab: 'database',
+                resetForm: { id: '', newPass: '' },
+                tickets: [
+                    { id: 'TK-001', title: 'Barang Rusak saat Pengiriman', inv: 'INV-882100', buyer: 'Cak Sapari', seller: 'UMKM Waru' },
+                    { id: 'TK-002', title: 'Kualitas Tidak Sesuai Foto', inv: 'INV-771099', buyer: 'Mbak Sari', seller: 'Batik Jetis' }
+                ],
+                initAdmin() {
+                    renderCharts();
+                    this.renderVerify();
+                    this.renderInv();
+                },
+                adminResetPassword() {
+                    if(!this.resetForm.id || !this.resetForm.newPass) return alert("Lengkapi data reset!");
+                    let accounts = JSON.parse(localStorage.getItem('sobat_accounts')) || [];
+                    let index = accounts.findIndex(a => a.id === this.resetForm.id);
+                    if (index !== -1) {
+                        accounts[index].password = this.resetForm.newPass;
+                        localStorage.setItem('sobat_accounts', JSON.stringify(accounts));
+                        showPushNotification(`Password User ${this.resetForm.id} berhasil diupdate.`);
+                        this.resetForm = { id: '', newPass: '' };
+                    } else { alert("ID tidak ditemukan!"); }
+                },
+                renderVerify() {
+                    const tbody = document.getElementById('verify-table-body');
+                    const accounts = JSON.parse(localStorage.getItem('sobat_accounts')) || [];
+                    const pending = accounts.filter(a => a.role === 'mitra');
+                    if(pending.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="3" class="p-20 text-center text-gray-600 font-black uppercase italic text-[9px]">Tidak ada antrean verifikasi</td></tr>`;
+                        return;
+                    }
+                    tbody.innerHTML = pending.map(u => `<tr class="border-b border-white/5 hover:bg-white/[0.02] transition duration-500"><td class="p-8"><span class="block text-white font-black uppercase italic">${u.name}</span><span class="text-[9px] text-gray-500 font-bold">${u.id}</span></td><td class="p-8 font-bold italic text-gray-400">Owner User</td><td class="p-8 text-right space-x-2"><button onclick="showPushNotification('Verified!')" class="bg-green-600 px-6 py-2 rounded-xl text-white font-black uppercase text-[8px]">Approve</button></td></tr>`).join('');
+                },
+                renderInv() {
+                    const grid = document.getElementById('inventory-grid');
+                    const data = JSON.parse(localStorage.getItem('global_inventory')) || [];
+                    if(data.length === 0) {
+                        grid.innerHTML = `<div class="col-span-3 glass p-20 text-center text-gray-600 font-black uppercase italic text-[10px]">Database Kosong</div>`;
+                        return;
+                    }
+                    grid.innerHTML = data.map(p => `<div class="glass p-6 rounded-[2.5rem] border-white/5 relative group"><div class="flex items-center space-x-6"><img src="${p.image}" class="w-16 h-16 rounded-2xl object-cover grayscale brightness-75"><div><span class="text-[7px] font-black text-red-500 uppercase block mb-1">SOBAT ${p.circle}</span><h4 class="text-sm font-black italic uppercase text-white">${p.nama}</h4><p class="text-[8px] text-gray-600 uppercase italic">Vendor: ${p.vendor}</p></div></div></div>`).join('');
+                },
+                startMediation(id) { showPushNotification(`Mediasi ${id} dimulai.`); },
+                freezeMitra(seller) { showPushNotification(`Proteksi Dana ${seller} aktif.`); }
+            }
+        }
+
+        function showPushNotification(msg) {
+            const container = document.getElementById('push-notif-container');
+            const toast = document.createElement('div');
+            toast.className = "push-notification p-6 rounded-2xl flex items-center space-x-4 shadow-2xl min-w-[320px]";
+            toast.innerHTML = `<div class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center animate-bounce shadow-lg"><i class="fas fa-bolt text-white text-xs"></i></div><div><p class="text-[8px] font-black uppercase tracking-widest text-gray-500 italic">Command Update</p><h5 class="text-xs font-black text-white italic">${msg}</h5></div>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 500); }, 4000);
+        }
+
+        function renderCharts() {
+            const ctxGrowth = document.getElementById('growthChart').getContext('2d');
+            new Chart(ctxGrowth, { type: 'line', data: { labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'], datasets: [{ data: [120, 190, 300, 500, 200, 800, 1284], borderColor: '#ff3333', tension: 0.4, fill: true, backgroundColor: 'rgba(255, 51, 51, 0.05)' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false }, ticks: { color: '#444' } } } } });
+            const ctxCategory = document.getElementById('categoryChart').getContext('2d');
+            new Chart(ctxCategory, { type: 'doughnut', data: { labels: ['Pangan', 'Gaya', 'Karya', 'Legal'], datasets: [{ data: [40, 25, 20, 15], backgroundColor: ['#ff3333', '#ffd700', '#3b82f6', '#10b981'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '80%' } });
+        }
+    </script>
+</body>
+</html>

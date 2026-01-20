@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOBAT Karya - Creative Hub & Industrial Hub Sidoarjo</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { background: #020202; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; scroll-behavior: smooth; }
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(30px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .text-gradient { background: linear-gradient(90deg, #10b981, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .option-card:hover { border-color: #10b981; background: rgba(16, 185, 129, 0.05); transform: translateY(-5px); }
+        .option-selected { border-color: #10b981 !important; background: rgba(16, 185, 129, 0.1) !important; box-shadow: 0 0 30px rgba(16, 185, 129, 0.2); }
+        .karya-card:hover { border-color: #10b981; background: rgba(16, 185, 129, 0.05); transform: translateY(-10px); }
+        
+        input:focus, textarea:focus { border-color: #10b981; outline: none; }
+        [x-cloak] { display: none !important; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #020202; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
+    </style>
+</head>
+<body x-data="karyaEngine()" onload="renderCircleMarketplace()">
+
+    <div class="fixed top-0 left-0 w-full h-full -z-10 opacity-20">
+        <div class="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-emerald-900 rounded-full blur-[150px]"></div>
+    </div>
+
+    <nav class="fixed w-full z-50 p-6">
+        <div class="max-w-7xl mx-auto glass p-4 flex justify-between items-center rounded-full shadow-2xl">
+            <div class="flex items-center space-x-3 pl-4 cursor-pointer" onclick="window.location.href='index.html'">
+                <div class="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center shadow-lg"><i class="fas fa-palette text-white"></i></div>
+                <div class="flex flex-col text-left">
+                    <span class="text-xl font-black italic uppercase tracking-tighter leading-none text-white">SOBAT <span class="text-emerald-500">KARYA</span></span>
+                    <span class="text-[7px] font-bold uppercase tracking-[0.3em] text-gray-500">Creative & Industrial Hub</span>
+                </div>
+            </div>
+            <div class="hidden md:flex space-x-8 text-[9px] font-black uppercase tracking-widest italic text-gray-400">
+                <a href="#hub" class="hover:text-emerald-500 transition">Custom Hub</a>
+                <a href="#marketplace" class="hover:text-emerald-500 transition">Marketplace</a>
+            </div>
+            <button onclick="history.back()" class="bg-white/5 border border-white/10 text-white px-8 py-3 rounded-full font-black text-[9px] tracking-widest uppercase italic hover:bg-emerald-600 hover:text-black transition-all">Kembali</button>
+        </div>
+    </nav>
+
+    <main class="pt-40 pb-20 px-6 max-w-7xl mx-auto">
+        <header class="text-center mb-16">
+            <div class="inline-flex items-center space-x-2 glass px-6 py-2 rounded-full border-emerald-500/20 mb-8">
+                <i class="fas fa-microchip text-[10px] text-emerald-500 animate-pulse"></i>
+                <span class="text-[9px] font-black uppercase tracking-widest italic text-emerald-500">Pusat Presisi & Kreativitas Sidoarjo</span>
+            </div>
+            <h1 class="text-6xl md:text-8xl font-black uppercase italic tracking-tighter mb-6 leading-none text-white">Presisi <br><span class="text-gradient">Tanpa Batas.</span></h1>
+            <p class="text-gray-400 text-lg font-light italic leading-relaxed max-w-2xl mx-auto">Dari sparepart bengkel bubut yang akurat hingga branding visual yang memikat. Pilih layanan atau belanja langsung hasil karya mitra kami.</p>
+        </header>
+
+        <section id="hub" class="mb-32">
+            <div class="flex justify-between items-center mb-12 max-w-md mx-auto px-4">
+                <template x-for="i in 3">
+                    <div class="flex items-center flex-1 last:flex-none">
+                        <div :class="step >= i ? 'bg-emerald-600 border-emerald-500 scale-110 shadow-lg shadow-emerald-900/40' : 'bg-white/5 border-white/10'" class="w-10 h-10 rounded-full border flex items-center justify-center font-black text-[10px] transition-all text-white" x-text="i"></div>
+                        <div x-show="i < 3" :class="step > i ? 'bg-emerald-600' : 'bg-white/5'" class="h-[1px] flex-1 mx-4"></div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="glass p-10 md:p-16 rounded-[4rem] border-emerald-500/20 shadow-2xl relative overflow-hidden">
+                <div x-show="step === 1" x-transition>
+                    <h3 class="text-3xl font-black uppercase italic mb-8 tracking-tighter text-center italic text-white">Apa yang ingin Anda <span class="text-emerald-500 italic">Ciptakan?</span></h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        <template x-for="service in services">
+                            <button @click="formData.service = service.name; step = 2" class="glass p-8 rounded-3xl text-center option-card transition-all group border-white/5">
+                                <i :class="service.icon" class="text-4xl text-emerald-500 mb-6 group-hover:scale-110 transition duration-500"></i>
+                                <h4 class="font-black uppercase italic text-xs tracking-widest block text-white" x-text="service.name"></h4>
+                                <p class="text-[8px] text-gray-500 mt-2 uppercase tracking-tighter" x-text="service.desc"></p>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <div x-show="step === 2" x-transition x-cloak class="text-left">
+                    <h3 class="text-2xl font-black uppercase italic mb-2 tracking-tighter italic text-white">Tentukan <span class="text-emerald-500 italic">Nuansa & Brief</span></h3>
+                    <p class="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-10 italic">Pilih gaya yang paling mewakili karakter bisnis/kebutuhan Anda</p>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+                        <template x-for="style in styles">
+                            <button @click="formData.style = style.name" 
+                                    :class="formData.style === style.name ? 'option-selected' : ''"
+                                    class="glass p-6 rounded-2xl text-center option-card transition-all border-white/5">
+                                <span class="text-[10px] font-black uppercase italic text-white" x-text="style.name"></span>
+                            </button>
+                        </template>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div>
+                            <label class="text-[10px] uppercase font-black text-gray-500 tracking-widest mb-3 block italic">Detail Konsep / Spesifikasi Teknik</label>
+                            <textarea x-model="formData.desc" placeholder="Contoh: Saya butuh sparepart roda gigi bubut material S45C atau desain logo bertema industri..." class="w-full bg-white/5 border border-white/10 p-6 rounded-3xl text-sm italic text-white h-32 resize-none"></textarea>
+                        </div>
+                        <div class="flex justify-between items-center pt-6">
+                            <button @click="step = 1" class="text-gray-500 font-black uppercase text-[10px] italic hover:text-white transition">← Kembali</button>
+                            <button @click="step = 3" class="bg-emerald-600 px-10 py-5 rounded-2xl font-black uppercase text-[10px] tracking-widest shadow-xl hover:bg-white hover:text-black transition-all duration-500">Lanjut ke Kontak</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div x-show="step === 3" x-transition x-cloak class="text-left">
+                    <h3 class="text-2xl font-black uppercase italic mb-8 tracking-tighter italic text-white">Detail <span class="text-emerald-500 italic">Pemesan</span></h3>
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="text-[10px] uppercase font-black text-gray-500 tracking-widest mb-3 block italic">Nama Bisnis / Individu</label>
+                                <input type="text" x-model="formData.business" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white font-bold italic outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[10px] uppercase font-black text-gray-500 tracking-widest mb-3 block italic">WhatsApp Aktif</label>
+                                <input type="number" x-model="formData.phone" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white font-bold tracking-[0.2em] outline-none">
+                            </div>
+                        </div>
+                        <div class="p-8 bg-emerald-600/5 rounded-3xl border border-emerald-500/10">
+                            <p class="text-[10px] text-emerald-500 font-black uppercase tracking-[0.2em] mb-2 italic">Ringkasan Pesanan:</p>
+                            <p class="text-sm italic font-light leading-relaxed text-gray-300">
+                                Memesan <span class="font-black text-white" x-text="formData.service"></span> dengan karakter 
+                                <span class="font-black text-white" x-text="formData.style"></span> untuk unit 
+                                <span class="font-black text-white" x-text="formData.business"></span>.
+                            </p>
+                        </div>
+                        <div class="flex flex-col gap-4 pt-6">
+                            <button @click="submitKarya()" class="w-full bg-emerald-600 py-6 rounded-3xl font-black uppercase text-xs tracking-widest shadow-2xl shadow-emerald-900/40 hover:bg-white hover:text-black transition-all duration-500">Kirim Brief ke Mitra Karya</button>
+                            <button @click="step = 2" class="text-gray-600 font-black uppercase text-[9px] italic hover:text-white transition">Revisi Detail</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="marketplace" class="pt-20 border-t border-white/5">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6 px-4">
+                <div class="text-left">
+                    <h2 class="text-4xl font-black italic uppercase tracking-tighter italic text-white">Marketplace <span class="text-emerald-500">Karya</span></h2>
+                    <p class="text-gray-500 text-[9px] font-bold uppercase tracking-[0.3em] mt-2 italic">Ready Stock Sparepart & Paket Jasa Kreatif</p>
+                </div>
+                <div class="h-[1px] flex-1 bg-white/5 mb-4 hidden md:block"></div>
+                <div class="predict-badge glass px-4 py-2 rounded-xl text-[8px] font-black uppercase tracking-widest italic text-emerald-500 border-emerald-500/20">
+                    <i class="fas fa-bolt mr-2"></i> Jasa Video Promosi Meningkat
+                </div>
+            </div>
+
+            
+            <div id="circle-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+                </div>
+        </section>
+    </main>
+
+    <footer class="py-20 px-6 border-t border-white/5 bg-black/40">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10">
+            <div>
+                <h3 class="text-xl font-black italic uppercase tracking-tighter text-white">SOBAT <span class="text-emerald-500 italic">KARYA</span></h3>
+                <p class="text-gray-500 text-[8px] uppercase font-bold tracking-[0.2em] italic mt-2">Sidoarjo Precision Industry & Creative Economy Hub</p>
+            </div>
+            <div class="flex space-x-6 text-gray-500">
+                <i class="fab fa-instagram hover:text-white cursor-pointer transition"></i>
+                <i class="fab fa-whatsapp hover:text-white cursor-pointer transition"></i>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function renderCircleMarketplace() {
+            const grid = document.getElementById('circle-grid');
+            const data = JSON.parse(localStorage.getItem('global_inventory')) || [];
+            
+            // FILTER KHUSUS KATEGORI KARYA
+            const karyaData = data.filter(p => p.circle === 'Karya');
+
+            if (karyaData.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-24 text-center glass rounded-[4rem] border-white/5 italic text-gray-700 uppercase font-black text-[10px] tracking-widest italic">Belum ada karya atau jasa yang diposting.</div>`;
+                return;
+            }
+
+            grid.innerHTML = karyaData.map(p => `
+                <div class="glass p-8 rounded-[3.5rem] karya-card cursor-pointer border-white/5 transition-all duration-500" onclick="window.location.href='product_detail.html?item=${encodeURIComponent(p.nama)}&price=${p.harga}&vendor=${encodeURIComponent(p.vendor)}'">
+                    <div class="aspect-square rounded-[2.5rem] overflow-hidden mb-8 bg-white/5 relative">
+                        <img src="${p.image}" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+                    </div>
+                    <div class="text-left">
+                        <span class="text-[8px] font-black text-emerald-500 uppercase tracking-widest mb-2 block italic">Mitra Karya Sidoarjo</span>
+                        <h4 class="font-black text-xl italic uppercase text-white tracking-tighter mb-2 leading-tight">${p.nama}</h4>
+                        <p class="text-emerald-400 font-black italic text-2xl leading-none">Rp ${Number(p.harga).toLocaleString()}</p>
+                        <div class="mt-8 pt-6 border-t border-white/5 flex justify-between items-center">
+                            <span class="text-[8px] font-bold uppercase tracking-widest text-gray-500 italic">${p.vendor}</span>
+                            <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-black shadow-lg shadow-emerald-500/20 transition-transform group-hover:rotate-45">
+                                <i class="fas fa-arrow-right text-[10px]"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function karyaEngine() {
+            return {
+                step: 1,
+                formData: { service: '', style: 'Industrial', desc: '', business: '', phone: '' },
+                services: [
+                    { name: 'Bengkel Bubut', icon: 'fas fa-gears', desc: 'Sparepart & Teknik' },
+                    { name: 'Desain Grafis', icon: 'fas fa-pen-nib', desc: 'Branding & Logo' },
+                    { name: 'Video Promosi', icon: 'fas fa-video', desc: 'Cinematic Marketing' },
+                    { name: 'CNC & Milling', icon: 'fas fa-microchip', desc: 'Presisi Tinggi' }
+                ],
+                styles: [
+                    { name: 'Industrial' }, { name: 'Minimalis' }, { name: 'High-Tech' }, { name: 'Elegan' },
+                    { name: 'Vintage' }, { name: 'Ceria/Pop' }, { name: 'Futuristik' }, { name: 'Tradisional' }
+                ],
+                submitKarya() {
+                    const msg = `Halo SOBAT Karya! Saya ingin pesan ${this.formData.service} untuk ${this.formData.business}. Gaya: ${this.formData.style}. Deskripsi: ${this.formData.desc}`;
+                    const waUrl = `https://wa.me/628123456789?text=${encodeURIComponent(msg)}`;
+                    alert('Brief Terkirim! Anda akan diarahkan ke WhatsApp Mitra Karya untuk diskusi teknis.');
+                    window.open(waUrl, '_blank');
+                    window.location.href = 'index.html';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

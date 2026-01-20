@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mitra Seller Center - SOBAT Sidoarjo</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { background: #050505; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .sidebar-active { background: linear-gradient(90deg, rgba(239, 68, 68, 0.15) 0%, transparent 100%); border-left: 4px solid #ef4444; color: white; }
+        .input-focus:focus { border-color: #ef4444 !important; box-shadow: 0 0 20px rgba(239, 68, 68, 0.1); outline: none; }
+        .text-gradient { background: linear-gradient(90deg, #ff3333, #ffd700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .neon-logo { filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.5)); animation: pulse 2s infinite alternate; }
+        @keyframes pulse { from { opacity: 0.8; } to { opacity: 1; filter: drop-shadow(0 0 15px rgba(239, 68, 68, 0.8)); } }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="flex min-h-screen" x-data="mitraEngine()" x-init="initMitra()">
+
+    <aside class="w-72 glass border-r border-white/5 flex flex-col p-8 fixed h-full z-50">
+        <div class="mb-12 text-center">
+            <div class="neon-logo mb-6 cursor-pointer" onclick="window.location.href='index.html'">
+                <img src="sobat.png" class="w-16 h-16 object-contain mx-auto">
+            </div>
+            <h2 class="text-[10px] font-black uppercase text-red-500 italic tracking-widest" x-text="userName">NAMA TOKO</h2>
+            <span class="text-[7px] text-gray-500 uppercase font-bold tracking-[0.3em] block mt-1 italic">Verified Mitra Sidoarjo</span>
+        </div>
+
+        <nav class="flex-1 space-y-4">
+            <button @click="switchTab('analytics')" :class="tab === 'analytics' ? 'sidebar-active' : 'text-gray-500'" class="w-full flex items-center space-x-4 p-4 rounded-xl transition font-bold text-[10px] uppercase tracking-widest text-left outline-none italic">
+                <i class="fas fa-chart-line"></i><span>Ringkasan Penjualan</span>
+            </button>
+            <button @click="switchTab('inventory')" :class="tab === 'inventory' ? 'sidebar-active' : 'text-gray-500'" class="w-full flex items-center space-x-4 p-4 rounded-xl transition font-bold text-[10px] uppercase tracking-widest text-left outline-none italic">
+                <i class="fas fa-boxes-stacked"></i><span>Manajemen Produk</span>
+            </button>
+            <button @click="openAdd()" :class="tab === 'form' ? 'sidebar-active' : 'text-gray-500'" class="w-full flex items-center space-x-4 p-4 rounded-xl transition font-bold text-[10px] uppercase tracking-widest text-left outline-none italic">
+                <i class="fas fa-plus-circle"></i><span>Tambah Inovasi</span>
+            </button>
+        </nav>
+
+        <button @click="logout()" class="w-full p-4 border border-red-600/20 text-red-600 font-bold uppercase text-[10px] rounded-2xl transition hover:bg-red-600 hover:text-white shadow-lg italic">
+            Keluar Sistem
+        </button>
+    </aside>
+
+    <main class="ml-72 flex-1 p-16 text-left">
+        
+        <header class="flex justify-between items-start mb-16">
+            <div>
+                <h1 class="text-5xl font-black italic uppercase tracking-tighter leading-none">
+                    <span x-show="tab === 'analytics'">Business <span class="text-red-600">Insights</span></span>
+                    <span x-show="tab === 'inventory'">Stock <span class="text-red-600">Master</span></span>
+                    <span x-show="tab === 'form' && !isEditing">Add <span class="text-red-600">Product</span></span>
+                    <span x-show="tab === 'form' && isEditing">Edit <span class="text-red-600">Product</span></span>
+                    <span x-show="tab === 'settings'">Keamanan <span class="text-red-600">Mitra</span></span>
+                </h1>
+                <p class="text-gray-500 text-xs mt-4 italic max-w-lg leading-relaxed italic">Monitoring performa dan inventori UMKM Anda.</p>
+            </div>
+
+            <div class="relative" x-data="{ openProfile: false }">
+                <button @click="openProfile = !openProfile" class="glass pl-6 pr-3 py-3 rounded-2xl border-white/10 flex items-center space-x-4 hover:border-red-600/50 transition-all outline-none">
+                    <div class="text-right">
+                        <p class="text-[10px] font-black text-white italic leading-none" x-text="userName"></p>
+                        <p class="text-[7px] font-bold text-red-500 uppercase tracking-widest mt-1 italic">Pro Mitra Sidoarjo</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-store text-white text-xs"></i>
+                    </div>
+                </button>
+                <div x-show="openProfile" @click.away="openProfile = false" x-transition x-cloak class="absolute right-0 mt-4 w-64 glass p-6 rounded-[2rem] border-red-600/20 z-[100] shadow-2xl">
+                    <button @click="switchTab('settings'); openProfile = false" class="w-full text-left text-[9px] font-black uppercase text-gray-400 hover:text-red-600 transition flex items-center italic outline-none">
+                        <i class="fas fa-cog mr-2"></i> Pengaturan Akun
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div x-show="tab === 'analytics'" x-transition class="space-y-10">
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass p-10 rounded-[2.5rem] border-red-500/20">
+                    <p class="text-[9px] font-black uppercase text-gray-500 tracking-widest mb-4 italic">Omzet (Bulan Ini)</p>
+                    <h2 class="text-4xl font-black text-gradient italic">Rp 12.4M</h2>
+                </div>
+                <div class="glass p-10 rounded-[2.5rem]">
+                    <p class="text-[9px] font-black uppercase text-gray-500 tracking-widest mb-4 italic">Produk Terjual</p>
+                    <h2 class="text-4xl font-black italic">842 <span class="text-xs text-gray-600 uppercase">Unit</span></h2>
+                </div>
+                <div class="glass p-10 rounded-[2.5rem]">
+                    <p class="text-[9px] font-black uppercase text-gray-500 tracking-widest mb-4 italic">Sisa Stok Total</p>
+                    <h2 class="text-4xl font-black italic text-white" x-text="totalStock()">0</h2>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="glass p-10 rounded-[3rem] h-[400px] relative">
+                    <h4 class="text-[10px] font-black uppercase text-gray-500 mb-8 italic tracking-widest">Tren Penjualan Mingguan</h4>
+                    <canvas id="mitraSalesChart"></canvas>
+                </div>
+                <div class="glass p-10 rounded-[3rem] h-[400px] relative">
+                    <h4 class="text-[10px] font-black uppercase text-gray-500 mb-8 italic tracking-widest">Performa Stok</h4>
+                    <canvas id="mitraCategoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div x-show="tab === 'inventory'" x-transition>
+            <div class="glass rounded-[3rem] overflow-hidden border-white/5 shadow-2xl">
+                <table class="w-full text-left">
+                    <thead class="bg-white/[0.02] text-[10px] uppercase font-black tracking-widest text-gray-500">
+                        <tr>
+                            <th class="p-8 italic">Produk</th>
+                            <th class="p-8 italic">Kategori</th>
+                            <th class="p-8 italic text-center">Stok</th>
+                            <th class="p-8 italic">Harga (Final)</th>
+                            <th class="p-8 text-right italic">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm">
+                        <template x-for="p in getMyProducts()" :key="p.id">
+                            <tr class="border-b border-white/5 hover:bg-white/[0.01] transition duration-500">
+                                <td class="p-8 flex items-center space-x-6">
+                                    <img :src="p.image" class="w-14 h-14 rounded-xl object-cover grayscale brightness-75">
+                                    <div class="text-left">
+                                        <h4 class="text-white font-black uppercase italic tracking-tighter" x-text="p.nama"></h4>
+                                        <span class="text-[8px] text-gray-600 font-bold uppercase italic" x-text="'ID: ' + p.id"></span>
+                                    </div>
+                                </td>
+                                <td class="p-8">
+                                    <span class="px-4 py-1.5 rounded-full bg-red-600/10 text-red-500 text-[8px] font-black uppercase tracking-widest italic border border-red-600/20" x-text="p.circle"></span>
+                                </td>
+                                <td class="p-8 font-bold text-gray-400 text-center" x-text="p.stok"></td>
+                                <td class="p-8">
+                                    <p class="text-white font-black italic" x-text="'Rp ' + Number(p.harga - (p.harga * (p.diskon/100))).toLocaleString()"></p>
+                                    <span x-show="p.diskon > 0" class="text-[8px] text-gray-600 line-through font-bold" x-text="'Rp ' + Number(p.harga).toLocaleString()"></span>
+                                </td>
+                                <td class="p-8 text-right space-x-2">
+                                    <button @click="editProduct(p)" class="bg-blue-600/20 text-blue-400 border border-blue-600/20 px-5 py-2 rounded-xl text-[9px] font-black uppercase italic tracking-widest transition hover:bg-blue-600 hover:text-white">Edit</button>
+                                    <button @click="deleteProduct(p.id)" class="bg-red-600/20 text-red-400 border border-red-600/20 px-5 py-2 rounded-xl text-[9px] font-black uppercase italic tracking-widest transition hover:bg-red-600 hover:text-white">Hapus</button>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div x-show="tab === 'form'" x-transition x-cloak class="max-w-4xl mx-auto">
+            <div class="glass p-12 rounded-[4rem] border-red-500/10 shadow-2xl text-left">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div class="space-y-6">
+                        <label class="text-[10px] uppercase font-black text-gray-500 tracking-[0.2em] block italic">Visual Inovasi</label>
+                        <div class="aspect-square bg-white/5 rounded-[3rem] flex items-center justify-center overflow-hidden border border-white/5 relative group cursor-pointer">
+                            <input type="file" @change="previewImage($event)" class="absolute inset-0 opacity-0 z-20 cursor-pointer">
+                            <img :src="formData.image" x-show="formData.image" class="w-full h-full object-cover grayscale transition group-hover:grayscale-0">
+                            <div x-show="!formData.image" class="text-center text-gray-700">
+                                <i class="fas fa-camera text-4xl mb-4"></i>
+                                <p class="text-[8px] font-black uppercase tracking-widest">Klik Untuk Upload</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div>
+                            <label class="text-[10px] uppercase font-black text-gray-500 mb-2 block italic tracking-widest">Nama Produk</label>
+                            <input type="text" x-model="formData.nama" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none italic font-bold input-focus">
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase font-black text-gray-500 mb-2 block italic tracking-widest">Kategori Circle</label>
+                            <select x-model="formData.circle" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none italic font-bold appearance-none cursor-pointer input-focus">
+                                <option value="Sobat Pangan" class="bg-black">SOBAT Pangan</option>
+                                <option value="Sobat Gaya" class="bg-black">SOBAT Gaya</option>
+                                <option value="Sobat Legal" class="bg-black">SOBAT Legal</option>
+                                <option value="Sobat Karya" class="bg-black">SOBAT Karya</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-[10px] uppercase font-black text-gray-500 mb-2 block italic tracking-widest">Harga Utama (Rp)</label>
+                                <input type="number" x-model="formData.harga" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none font-bold input-focus">
+                            </div>
+                            <div>
+                                <label class="text-[10px] uppercase font-black text-gray-500 mb-2 block italic tracking-widest">Diskon (%)</label>
+                                <input type="number" x-model="formData.diskon" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none font-bold input-focus" placeholder="0">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase font-black text-gray-500 mb-2 block italic tracking-widest">Jumlah Stok</label>
+                            <input type="number" x-model="formData.stok" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none font-bold input-focus">
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-12 flex gap-4">
+                    <button @click="saveProduct()" class="flex-1 bg-red-600 py-6 rounded-3xl font-black uppercase text-xs tracking-[0.2em] shadow-2xl italic hover:bg-white hover:text-black transition-all">Simpan Perubahan</button>
+                    <button @click="switchTab('inventory')" class="px-10 border border-white/10 py-6 rounded-3xl font-black uppercase text-[10px] tracking-widest italic text-gray-500">Batal</button>
+                </div>
+            </div>
+        </div>
+
+        <div x-show="tab === 'settings'" x-transition x-cloak class="max-w-xl mx-auto text-left">
+            <h3 class="text-3xl font-black italic uppercase tracking-tighter mb-8">Ubah <span class="text-red-600 italic">Password</span></h3>
+            <div class="glass p-10 rounded-[3rem] border-red-600/10 space-y-6">
+                <div>
+                    <label class="text-[9px] font-black uppercase text-gray-500 mb-2 block tracking-widest italic">Password Saat Ini</label>
+                    <input type="password" x-model="changePass.old" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none focus:border-red-600 transition font-bold">
+                </div>
+                <div>
+                    <label class="text-[9px] font-black uppercase text-gray-500 mb-2 block tracking-widest italic">Password Baru</label>
+                    <input type="password" x-model="changePass.new" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none focus:border-red-600 transition font-bold">
+                </div>
+                <button @click="selfResetPassword()" class="w-full bg-red-600 py-6 rounded-3xl font-black uppercase text-[10px] tracking-widest shadow-xl italic">Update Kata Sandi</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function mitraEngine() {
+            return {
+                tab: 'analytics',
+                isEditing: false,
+                showSecret: false,
+                userName: localStorage.getItem('userName') || 'Sobat Mitra',
+                userID: localStorage.getItem('userID') || 'SBT-OFFLINE',
+                formData: { id: null, nama: '', circle: 'Sobat Pangan', harga: 0, diskon: 0, stok: 0, image: '' },
+                changePass: { old: '', new: '' },
+                salesChart: null,
+                stockChart: null,
+
+                initMitra() {
+                    setTimeout(() => { this.renderCharts(); }, 100);
+                },
+
+                switchTab(newTab) {
+                    this.tab = newTab;
+                    if(newTab === 'analytics') setTimeout(() => { this.renderCharts(); }, 100);
+                },
+
+                getMyProducts() {
+                    const all = JSON.parse(localStorage.getItem('global_inventory')) || [];
+                    return all.filter(p => p.vendor === this.userName);
+                },
+
+                totalStock() {
+                    return this.getMyProducts().reduce((sum, p) => sum + parseInt(p.stok || 0), 0);
+                },
+
+                openAdd() {
+                    this.isEditing = false;
+                    this.formData = { id: null, nama: '', circle: 'Sobat Pangan', harga: 0, diskon: 0, stok: 0, image: '' };
+                    this.tab = 'form';
+                },
+
+                previewImage(event) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => this.formData.image = e.target.result;
+                    reader.readAsDataURL(event.target.files[0]);
+                },
+
+                saveProduct() {
+                    if(!this.formData.nama || !this.formData.harga || !this.formData.image) return alert("Lengkapi data!");
+                    let inv = JSON.parse(localStorage.getItem('global_inventory')) || [];
+                    if(this.isEditing) {
+                        const idx = inv.findIndex(p => p.id === this.formData.id);
+                        if(idx !== -1) inv[idx] = { ...this.formData, vendor: this.userName, date: new Date().toLocaleDateString('id-ID') };
+                    } else {
+                        inv.push({ ...this.formData, id: Date.now(), vendor: this.userName, date: new Date().toLocaleDateString('id-ID') });
+                    }
+                    localStorage.setItem('global_inventory', JSON.stringify(inv));
+                    alert("Berhasil disimpan!");
+                    this.tab = 'inventory';
+                },
+
+                editProduct(product) {
+                    this.isEditing = true;
+                    this.formData = { ...product };
+                    this.tab = 'form';
+                },
+
+                deleteProduct(id) {
+                    if(confirm("Hapus inovasi?")) {
+                        let inv = JSON.parse(localStorage.getItem('global_inventory')) || [];
+                        localStorage.setItem('global_inventory', JSON.stringify(inv.filter(p => p.id !== id)));
+                    }
+                },
+
+                selfResetPassword() {
+                    let accounts = JSON.parse(localStorage.getItem('sobat_accounts')) || [];
+                    let idx = accounts.findIndex(a => a.id === this.userID);
+                    if (idx !== -1 && accounts[idx].password === this.changePass.old) {
+                        accounts[idx].password = this.changePass.new;
+                        localStorage.setItem('sobat_accounts', JSON.stringify(accounts));
+                        alert("Berhasil!");
+                        this.changePass = { old: '', new: '' };
+                        this.tab = 'inventory';
+                    } else { alert("Password lama salah!"); }
+                },
+
+                renderCharts() {
+                    if(this.salesChart) this.salesChart.destroy();
+                    if(this.stockChart) this.stockChart.destroy();
+
+                    const ctxSales = document.getElementById('mitraSalesChart').getContext('2d');
+                    this.salesChart = new Chart(ctxSales, {
+                        type: 'line',
+                        data: {
+                            labels: ['Min 1', 'Min 2', 'Min 3', 'Min 4'],
+                            datasets: [{ label: 'Omzet', data: [3200000, 4800000, 3900000, 5400000], borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', fill: true, tension: 0.4 }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false }, ticks: { color: '#444' } } } }
+                    });
+
+                    const ctxCat = document.getElementById('mitraCategoryChart').getContext('2d');
+                    this.stockChart = new Chart(ctxCat, {
+                        type: 'doughnut',
+                        data: { labels: ['Terjual', 'Sisa'], datasets: [{ data: [65, 35], backgroundColor: ['#ef4444', '#1a1a1a'], borderWidth: 0 }] },
+                        options: { responsive: true, maintainAspectRatio: false, cutout: '85%', plugins: { legend: { position: 'bottom', labels: { color: '#666' } } } }
+                    });
+                },
+
+                logout() { localStorage.clear(); window.location.href = 'login.html'; }
+            }
+        }
+    </script>
+</body>
+</html>

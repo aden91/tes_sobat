@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOBAT Legal - Pendampingan Hukum & Perizinan Sidoarjo</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { background: #020202; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; scroll-behavior: smooth; }
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(30px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .text-gradient { background: linear-gradient(90deg, #3b82f6, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .step-active { background: #3b82f6; box-shadow: 0 0 30px rgba(59, 130, 246, 0.4); border-color: #60a5fa !important; }
+        .legal-card:hover { border-color: #3b82f6; background: rgba(59, 130, 246, 0.05); transform: translateY(-10px); }
+        input:focus, select:focus, textarea:focus { border-color: #3b82f6; box-shadow: 0 0 15px rgba(59, 130, 246, 0.1); outline: none; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #020202; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body x-data="legalEngine()" onload="renderCircleMarketplace()">
+
+    <div class="fixed top-0 left-0 w-full h-full -z-10 opacity-20">
+        <div class="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-900 rounded-full blur-[150px]"></div>
+    </div>
+
+    <nav class="fixed w-full z-50 p-6">
+        <div class="max-w-7xl mx-auto glass p-4 flex justify-between items-center rounded-full shadow-2xl">
+            <div class="flex items-center space-x-3 pl-4 cursor-pointer" onclick="window.location.href='index.html'">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg"><i class="fas fa-gavel text-white"></i></div>
+                <div class="flex flex-col text-left">
+                    <span class="text-xl font-black italic uppercase tracking-tighter leading-none text-white">SOBAT <span class="text-blue-500">LEGAL</span></span>
+                    <span class="text-[7px] font-bold uppercase tracking-[0.3em] text-gray-500">Kepastian Hukum Rakyat</span>
+                </div>
+            </div>
+            <button onclick="history.back()" class="bg-white/5 border border-white/10 text-white px-8 py-3 rounded-full font-black text-[9px] tracking-widest uppercase italic hover:bg-white hover:text-black transition-all">Kembali</button>
+        </div>
+    </nav>
+
+    <main class="pt-40 pb-20 px-6 max-w-7xl mx-auto">
+        <header class="text-center mb-16">
+            <div class="inline-flex items-center space-x-2 glass px-6 py-2 rounded-full border-blue-500/20 mb-8">
+                <i class="fas fa-shield-halved text-[10px] text-blue-500 animate-pulse"></i>
+                <span class="text-[9px] font-black uppercase tracking-widest italic text-blue-400">Pusat Bantuan Hukum & Perizinan Sidoarjo</span>
+            </div>
+            <h1 class="text-6xl md:text-8xl font-black uppercase italic tracking-tighter mb-6 leading-none text-white italic">Urus Izin <br>Gak Pake <span class="text-gradient">Ribet.</span></h1>
+            <p class="text-gray-400 text-lg font-light italic leading-relaxed max-w-2xl mx-auto">Dari NIB UMKM hingga pendampingan sengketa hukum, tim ahli SOBAT siap mendampingi langkah bisnis Anda di Sidoarjo dengan aman.</p>
+        </header>
+
+        <section class="mb-32 max-w-4xl mx-auto">
+            <div class="flex justify-between items-center mb-12 px-4">
+                <template x-for="i in 4">
+                    <div class="flex items-center flex-1 last:flex-none">
+                        <div :class="step >= i ? 'step-active border-blue-400' : 'bg-white/5 border-white/10 text-gray-600'" class="w-12 h-12 rounded-full border-2 flex items-center justify-center font-black text-xs transition-all duration-700 text-white" x-text="i"></div>
+                        <div x-show="i < 4" :class="step > i ? 'bg-blue-500' : 'bg-white/5'" class="h-[2px] flex-1 mx-4 transition-all duration-700"></div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="glass p-10 md:p-16 rounded-[4rem] border-blue-500/20 shadow-2xl relative overflow-hidden">
+                <div x-show="step === 1" x-transition>
+                    <h3 class="text-2xl font-black uppercase italic mb-8 tracking-tighter text-center italic text-white">Pilih Kebutuhan <span class="text-blue-500 italic">Legalitas</span></h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+                        <template x-for="service in services">
+                            <button @click="formData.service = service.name; step = 2" class="glass p-8 rounded-3xl text-left border-white/5 hover:border-blue-500 transition-all group relative">
+                                <div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mb-4 group-hover:bg-blue-600 transition duration-500">
+                                    <i :class="service.icon" class="text-blue-500 group-hover:text-white"></i>
+                                </div>
+                                <h4 class="font-black uppercase italic text-sm mb-1 text-white" x-text="service.name"></h4>
+                                <p class="text-[10px] text-gray-500 italic leading-relaxed" x-text="service.desc"></p>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <div x-show="step === 2" x-transition x-cloak class="text-left">
+                    <h3 class="text-2xl font-black uppercase italic mb-8 tracking-tighter italic text-white">Detail <span class="text-blue-500 italic">Identitas</span></h3>
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="text-[10px] uppercase font-black text-gray-500 tracking-widest mb-3 block italic">Nama Lengkap (Sesuai KTP)</label>
+                                <input type="text" x-model="formData.name" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white font-bold italic outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[10px] uppercase font-black text-gray-500 tracking-widest mb-3 block italic">NIK / Nomor Identitas</label>
+                                <input type="number" x-model="formData.nik" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white font-bold tracking-[0.2em] outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase font-black text-gray-500 tracking-widest mb-3 block italic">Nama Usaha / Subjek Hukum</label>
+                            <input type="text" x-model="formData.businessName" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white font-bold italic outline-none">
+                        </div>
+                        <div class="flex justify-between pt-6">
+                            <button @click="step = 1" class="text-gray-500 font-black uppercase text-[10px] italic hover:text-white transition">← Kembali</button>
+                            <button @click="step = 3" class="bg-blue-600 px-10 py-5 rounded-2xl font-black uppercase text-[10px] tracking-widest shadow-2xl shadow-blue-900/40 hover:bg-white hover:text-black transition-all duration-500">Lanjut ke Berkas</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div x-show="step === 3" x-transition x-cloak class="text-left">
+                    <h3 class="text-2xl font-black uppercase italic mb-8 tracking-tighter italic text-white">Unggah <span class="text-blue-500 italic">Dokumen</span></h3>
+                    <div class="space-y-8">
+                        <div class="border-2 border-dashed border-white/10 p-16 rounded-[3rem] text-center hover:border-blue-500/50 transition duration-500 cursor-pointer relative group bg-white/[0.01]">
+                            <i class="fas fa-cloud-upload-alt text-5xl text-blue-500 mb-4 group-hover:scale-110 transition duration-500"></i>
+                            <p class="text-[11px] text-gray-500 italic font-bold uppercase tracking-widest">Tarik file KTP/NPWP ke sini atau klik untuk memilih</p>
+                            <input type="file" class="absolute inset-0 opacity-0 cursor-pointer">
+                        </div>
+                        <div class="flex justify-between pt-6">
+                            <button @click="step = 2" class="text-gray-500 font-black uppercase text-[10px] italic hover:text-white transition">← Kembali</button>
+                            <button @click="step = 4" class="bg-blue-600 px-10 py-5 rounded-2xl font-black uppercase text-[10px] tracking-widest shadow-xl hover:bg-white hover:text-black transition-all">Review Akhir</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div x-show="step === 4" x-transition x-cloak class="text-left">
+                    <h3 class="text-2xl font-black uppercase italic mb-8 tracking-tighter italic text-white">Konfirmasi <span class="text-blue-500 italic">Solidaritas</span></h3>
+                    <div class="glass p-10 rounded-[3rem] border-white/5 mb-8 space-y-4 bg-white/[0.01]">
+                        <div class="flex justify-between items-center border-b border-white/5 pb-4">
+                            <span class="text-[10px] uppercase font-black text-gray-600 italic tracking-widest">Layanan Terpilih</span>
+                            <span class="text-sm font-black italic text-blue-400" x-text="formData.service"></span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-white/5 pb-4">
+                            <span class="text-[10px] uppercase font-black text-gray-600 italic tracking-widest">Nama Pemohon</span>
+                            <span class="text-sm font-black italic text-white" x-text="formData.name"></span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-white/5 pb-4">
+                            <span class="text-[10px] uppercase font-black text-gray-600 italic tracking-widest">Nama Usaha</span>
+                            <span class="text-sm font-black italic text-white" x-text="formData.businessName"></span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <button @click="submitLegal()" class="w-full bg-blue-600 py-8 rounded-[2.5rem] font-black uppercase text-xs tracking-widest shadow-2xl shadow-blue-900/40 hover:bg-white hover:text-black transition-all duration-500">Kirim Permohonan Legalitas</button>
+                        <button @click="step = 3" class="text-gray-600 font-black uppercase text-[9px] italic hover:text-white transition">Revisi Dokumen</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="marketplace" class="pt-20 border-t border-white/5">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6 px-4">
+                <div class="text-left">
+                    <h2 class="text-4xl font-black italic uppercase tracking-tighter italic text-white">Etalase <span class="text-blue-500">Legalitas</span></h2>
+                    <p class="text-gray-500 text-[9px] font-bold uppercase tracking-[0.3em] mt-2 italic">Jasa Pengurusan & Pendampingan Oleh Ahli Sidoarjo</p>
+                </div>
+                <div class="h-[1px] flex-1 bg-white/5 mb-4 hidden md:block mx-10"></div>
+                <div class="glass px-6 py-3 rounded-2xl border-blue-500/20 flex items-center space-x-3">
+                    <i class="fas fa-certificate text-blue-500 text-xs animate-pulse"></i>
+                    <span class="text-[8px] font-black uppercase tracking-widest text-gray-400 italic">Mitra Terverifikasi OSS</span>
+                </div>
+            </div>
+
+            
+            <div id="circle-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+                </div>
+        </section>
+    </main>
+
+    <footer class="py-20 px-6 border-t border-white/5 bg-black/40 mt-40">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10">
+            <div>
+                <h3 class="text-xl font-black italic uppercase tracking-tighter text-white">SOBAT <span class="text-blue-500 italic">LEGAL</span></h3>
+                <p class="text-gray-500 text-[8px] uppercase font-bold tracking-[0.2em] italic mt-2">Kepastian Hukum Untuk UMKM Sidoarjo Berdaya</p>
+            </div>
+            <p class="text-[8px] font-bold text-gray-700 uppercase tracking-[0.5em]">© 2026 SOBAT LEGAL - SOLIDARITAS & KEADILAN</p>
+        </div>
+    </footer>
+
+    <script>
+        function renderCircleMarketplace() {
+            const grid = document.getElementById('circle-grid');
+            const data = JSON.parse(localStorage.getItem('global_inventory')) || [];
+            
+            // FILTER KHUSUS KATEGORI LEGAL
+            const legalData = data.filter(p => p.circle === 'Legal');
+
+            if (legalData.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-24 text-center glass rounded-[4rem] border-white/5 italic text-gray-700 uppercase font-black text-[10px] tracking-widest italic leading-relaxed">Belum ada paket legalitas yang tersedia.<br>Gunakan wizard di atas untuk permohonan custom.</div>`;
+                return;
+            }
+
+            grid.innerHTML = legalData.map(p => `
+                <div class="glass p-8 rounded-[3.5rem] legal-card cursor-pointer border-white/5 transition-all duration-500" onclick="window.location.href='product_detail.html?item=${encodeURIComponent(p.nama)}&price=${p.harga}&vendor=${encodeURIComponent(p.vendor)}'">
+                    <div class="aspect-square rounded-[2.5rem] overflow-hidden mb-8 bg-blue-900/10 flex items-center justify-center">
+                        <i class="fas fa-file-contract text-4xl text-blue-500/30"></i>
+                    </div>
+                    <div class="text-left px-2">
+                        <span class="text-[8px] font-black text-blue-400 uppercase tracking-widest mb-2 block italic">Layanan Profesional</span>
+                        <h4 class="font-black text-xl italic uppercase text-white tracking-tighter mb-2 leading-tight">${p.nama}</h4>
+                        <p class="text-blue-400 font-black italic text-2xl leading-none">Rp ${Number(p.harga).toLocaleString()}</p>
+                        <div class="mt-8 pt-6 border-t border-white/5 flex justify-between items-center">
+                            <span class="text-[8px] font-bold uppercase tracking-widest text-gray-500 italic">${p.vendor}</span>
+                            <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+                                <i class="fas fa-check text-[10px]"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function legalEngine() {
+            return {
+                step: 1,
+                formData: { service: '', name: '', nik: '', businessName: '' },
+                services: [
+                    { name: 'Pembuatan NIB', icon: 'fas fa-id-card', desc: 'Legalitas dasar wajib untuk seluruh UMKM.' },
+                    { name: 'Pendaftaran HAKI', icon: 'fas fa-copyright', desc: 'Lindungi Merk & Kekayaan Intelektual Anda.' },
+                    { name: 'Pendampingan Hukum', icon: 'fas fa-user-shield', desc: 'Konsultasi sengketa bisnis & perdata Sidoarjo.' },
+                    { name: 'Legalitas PT/CV', icon: 'fas fa-building', desc: 'Pendirian badan usaha formal profesional.' }
+                ],
+                submitLegal() {
+                    alert('Laporan Diterima! Tim SOBAT Legal akan menghubungi Anda dalam 1x24 jam untuk verifikasi dokumen akhir.');
+                    window.location.href = 'index.html';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

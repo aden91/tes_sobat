@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOBAT Gaya - Fashion & Kriya Lokal Sidoarjo</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { background: #020202; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; scroll-behavior: smooth; }
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(30px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .text-gradient { background: linear-gradient(90deg, #eab308, #fde047); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .fashion-card:hover { border-color: #eab308; background: rgba(234, 179, 8, 0.05); transform: translateY(-10px); }
+        .trend-badge { background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.3); color: #eab308; }
+        
+        input:focus { border-color: #eab308; outline: none; }
+        [x-cloak] { display: none !important; }
+
+        /* AI Swatch Styling */
+        .size-highlight { background: #eab308; color: #000; padding: 2px 6px; border-radius: 4px; font-weight: 900; }
+        .chat-scroll::-webkit-scrollbar { width: 3px; }
+    </style>
+</head>
+<body x-data="gayaEngine()" onload="renderCircleMarketplace()">
+
+    <div class="fixed top-0 left-0 w-full h-full -z-10 opacity-20">
+        <div class="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-yellow-600 rounded-full blur-[150px]"></div>
+    </div>
+
+    <nav class="fixed w-full z-50 p-6">
+        <div class="max-w-7xl mx-auto glass p-4 flex justify-between items-center rounded-full shadow-2xl">
+            <div class="flex items-center space-x-3 pl-4 cursor-pointer" onclick="window.location.href='index.html'">
+                <div class="w-10 h-10 bg-yellow-500 rounded-xl flex items-center justify-center shadow-lg shadow-yellow-900/40">
+                    <i class="fas fa-shirt text-black text-sm"></i>
+                </div>
+                <div class="flex flex-col text-left">
+                    <span class="text-xl font-black italic uppercase tracking-tighter leading-none text-white">SOBAT <span class="text-yellow-500">GAYA</span></span>
+                    <span class="text-[7px] font-bold uppercase tracking-[0.3em] text-gray-500">Kriya & Fashion Lokal</span>
+                </div>
+            </div>
+            <button onclick="history.back()" class="bg-white/5 border border-white/10 text-white px-8 py-3 rounded-full font-black text-[9px] tracking-widest uppercase italic hover:bg-yellow-500 hover:text-black transition-all">Kembali</button>
+        </div>
+    </nav>
+
+    <main class="pt-40 pb-20 px-6 max-w-7xl mx-auto">
+        <header class="text-center mb-16">
+            <div class="inline-flex items-center space-x-2 trend-badge px-6 py-2.5 rounded-full mb-8">
+                <i class="fas fa-wand-magic-sparkles text-[10px] animate-pulse"></i>
+                <span class="text-[9px] font-black uppercase tracking-widest italic">Trend Alert: Batik Jetis & Warna Pastel Populer</span>
+            </div>
+            <h1 class="text-6xl md:text-8xl font-black uppercase italic tracking-tighter mb-6 leading-none italic text-white">Estetika <br><span class="text-gradient">Lokalitas.</span></h1>
+            <p class="text-gray-500 italic uppercase text-[10px] tracking-[0.4em]">Karya Penjahit & Pengrajin Terbaik Sidoarjo Untuk Dunia</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-32">
+            <div class="lg:col-span-1">
+                <div class="glass p-10 rounded-[3.5rem] border-yellow-500/20 shadow-2xl sticky top-32">
+                    <h3 class="text-xl font-black uppercase italic mb-8 tracking-tighter italic text-white">Sobat <span class="text-yellow-500">Virtual Fit</span></h3>
+                    
+                    <div class="space-y-6 text-left">
+                        <div class="p-6 bg-yellow-500/10 rounded-3xl border border-yellow-500/30">
+                            <p class="text-[10px] font-black text-yellow-500 uppercase tracking-widest mb-3 italic"><i class="fas fa-ruler-combined mr-2"></i> Panduan Cepat:</p>
+                            <p class="text-[11px] text-gray-400 italic leading-relaxed">Gunakan tombol AI di pojok kanan bawah untuk menghitung ukuran baju Anda secara otomatis berdasarkan Tinggi & Berat Badan.</p>
+                        </div>
+
+                        <div class="glass p-6 rounded-3xl border-white/5">
+                            <h4 class="text-[9px] font-black uppercase tracking-widest text-white mb-4 italic">Statistik Tren Lokal</h4>
+                            <ul class="space-y-3">
+                                <template x-for="trend in trends">
+                                    <li class="flex items-center justify-between">
+                                        <span class="text-[11px] font-bold text-gray-400" x-text="trend.name"></span>
+                                        <span class="text-[9px] font-black text-yellow-500" x-text="trend.stat"></span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2">
+                <div class="glass p-10 rounded-[4rem] border-white/5 shadow-2xl mb-12 relative overflow-hidden">
+                    <div class="flex justify-between items-center mb-10">
+                        <h3 class="text-2xl font-black uppercase italic tracking-tighter italic text-white">Featured <span class="text-yellow-500">Collections</span></h3>
+                        <div class="flex space-x-2">
+                            <div class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></div>
+                            <span class="text-[8px] font-bold text-gray-500 uppercase tracking-widest italic">Live Updates</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
+                        <template x-for="item in collections">
+                            <div class="relative group cursor-pointer overflow-hidden rounded-[3rem] border border-white/5 fashion-card transition-all">
+                                <div class="aspect-[4/5] bg-white/5">
+                                    <img :src="item.image" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700">
+                                </div>
+                                <div class="absolute bottom-0 left-0 w-full p-8 bg-gradient-to-t from-black to-transparent">
+                                    <span class="text-[8px] font-black text-yellow-500 uppercase tracking-widest mb-1 block" x-text="item.category"></span>
+                                    <h4 class="text-xl font-black uppercase italic text-white tracking-tighter" x-text="item.name"></h4>
+                                    <p class="text-gray-400 text-[10px] mt-2 italic" x-text="item.vendor"></p>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section id="etalase">
+            <div class="flex items-center justify-between mb-16 px-4">
+                <h2 class="text-4xl font-black italic uppercase tracking-tighter italic text-white">Etalase <span class="text-yellow-500">Gaya</span></h2>
+                <div class="h-[1px] flex-1 bg-white/5 mx-10 hidden md:block"></div>
+                <span class="text-[9px] font-bold text-gray-500 uppercase tracking-widest italic">Karya Penjahit Sidoarjo</span>
+            </div>
+            <div id="circle-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10"></div>
+        </section>
+    </main>
+
+    <div class="fixed bottom-10 right-10 z-[100]">
+        <button @click="chatOpen = !chatOpen" class="w-20 h-20 bg-yellow-500 rounded-[2.5rem] shadow-2xl flex items-center justify-center hover:scale-110 transition duration-500 shadow-yellow-900/40">
+            <i class="fas fa-ruler-combined text-3xl text-black"></i>
+        </button>
+        <div x-show="chatOpen" x-transition x-cloak class="absolute bottom-28 right-0 glass bg-black/95 w-[420px] h-[650px] rounded-[3.5rem] shadow-2xl flex flex-col overflow-hidden border-yellow-500/20">
+            <div class="bg-yellow-500 p-8 flex justify-between items-center text-black font-black italic uppercase text-[10px] tracking-widest">
+                <span><i class="fas fa-ruler-combined mr-2"></i> Sobat Virtual Fit AI</span>
+                <button @click="chatOpen = false"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div class="flex-1 p-8 space-y-4 overflow-y-auto chat-scroll text-[11px]" id="chat-container">
+                <template x-for="msg in chatHistory">
+                    <div :class="msg.role === 'assistant' ? 'text-left' : 'text-right'">
+                        <div :class="msg.role === 'assistant' ? 'bg-white/5 border border-white/10 rounded-br-[20px]' : 'bg-yellow-500 text-black font-bold rounded-bl-[20px]'" class="inline-block p-5 rounded-t-[20px] max-w-[85%] leading-relaxed">
+                            <div x-html="msg.content"></div>
+                        </div>
+                    </div>
+                </template>
+                <div x-show="isTyping" class="text-left"><span class="animate-pulse text-yellow-500 font-bold italic text-[10px]">Mengukur Postur Tubuh...</span></div>
+            </div>
+
+            <div class="px-8 pb-4">
+                <div class="glass p-4 rounded-2xl border-yellow-500/20 mb-4">
+                    <p class="text-[8px] font-black text-yellow-500 uppercase tracking-widest mb-2 italic">Cara Pakai:</p>
+                    <p class="text-[10px] text-gray-400 italic leading-relaxed">Masukkan Tinggi (TB) & Berat (BB). Contoh: <span class="text-white">"Cek ukuran TB 170cm BB 65kg"</span></p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button @click="userInput = 'Cek ukuran baju untuk TB 170cm dan BB 65kg'; sendMessage()" class="bg-yellow-600/20 border border-yellow-600/30 px-3 py-1.5 rounded-full text-[8px] font-black uppercase italic text-yellow-500 hover:bg-yellow-500 hover:text-black transition">
+                        <i class="fas fa-male mr-1"></i> Tes Contoh Pria
+                    </button>
+                    <button @click="userInput = 'Cek ukuran baju untuk TB 158cm dan BB 50kg'; sendMessage()" class="bg-yellow-600/20 border border-yellow-600/30 px-3 py-1.5 rounded-full text-[8px] font-black uppercase italic text-yellow-500 hover:bg-yellow-500 hover:text-black transition">
+                        <i class="fas fa-female mr-1"></i> Tes Contoh Wanita
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-8 border-t border-white/5 bg-white/[0.02]">
+                <div class="relative">
+                    <input type="text" x-model="userInput" @keyup.enter="sendMessage()" placeholder="Masukkan TB & BB Anda..." class="w-full bg-white/5 border border-white/10 rounded-2xl py-5 px-6 text-[11px] outline-none focus:border-yellow-500 text-white transition">
+                    <button @click="sendMessage()" class="absolute right-4 top-1/2 -translate-y-1/2 text-yellow-500 hover:text-white transition"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-20 px-6 border-t border-white/5 bg-black/40 mt-40">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10">
+            <div>
+                <h3 class="text-xl font-black italic uppercase tracking-tighter text-white">SOBAT <span class="text-yellow-500 italic">GAYA</span></h3>
+                <p class="text-gray-500 text-[8px] uppercase font-bold tracking-[0.2em] italic mt-2">Sidoarjo High-Fashion & Local Craft Movement</p>
+            </div>
+            <p class="text-[8px] font-bold text-gray-700 uppercase tracking-[0.5em]">© 2026 SOBAT GAYA - KEMANDIRIAN KRIYA</p>
+        </div>
+    </footer>
+
+    <script>
+        function renderCircleMarketplace() {
+            const grid = document.getElementById('circle-grid');
+            const data = JSON.parse(localStorage.getItem('global_inventory')) || [];
+            const gayaData = data.filter(p => p.circle === 'Gaya');
+
+            if (gayaData.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-24 text-center glass rounded-[4rem] border-white/5 italic text-gray-700 uppercase font-black text-[10px] tracking-widest italic">Belum ada karya fashion yang dipajang.</div>`;
+                return;
+            }
+
+            grid.innerHTML = gayaData.map(p => `
+                <div class="glass p-8 rounded-[3.5rem] fashion-card cursor-pointer border-white/5" onclick="window.location.href='product_detail.html?item=${encodeURIComponent(p.nama)}&price=${p.harga}&vendor=${encodeURIComponent(p.vendor)}'">
+                    <div class="aspect-square rounded-[2.5rem] overflow-hidden mb-8 bg-white/5">
+                        <img src="${p.image}" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+                    </div>
+                    <div class="text-left">
+                        <span class="text-[8px] font-black text-yellow-500 uppercase tracking-widest mb-2 block italic">Penjahit Sidoarjo</span>
+                        <h4 class="font-black text-xl italic uppercase text-white tracking-tighter mb-2 leading-tight">${p.nama}</h4>
+                        <p class="text-white font-black italic text-2xl">Rp ${Number(p.harga).toLocaleString()}</p>
+                        <div class="mt-8 pt-6 border-t border-white/5 flex justify-between items-center">
+                            <span class="text-[8px] font-bold uppercase tracking-widest text-gray-500 italic">${p.vendor}</span>
+                            <div class="w-8 h-8 rounded-full bg-yellow-500 flex items-center justify-center text-black shadow-lg shadow-yellow-500/20"><i class="fas fa-arrow-right text-[10px]"></i></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function gayaEngine() {
+            return {
+                chatOpen: false, userInput: '', isTyping: false,
+                trends: [
+                    { name: 'Batik Jetis Custom', stat: '+45%' },
+                    { name: 'Gaun Pesta Muslim', stat: '+30%' },
+                    { name: 'Tas Anyaman Lokal', stat: '+12%' },
+                    { name: 'Seragam Komunitas', stat: '+60%' }
+                ],
+                collections: [
+                    { name: 'Abaya Signature', category: 'Modest Wear', vendor: 'Griya Jahit Sidoarjo', image: 'https://images.pexels.com/photos/7143285/pexels-photo-7143285.jpeg?auto=compress&cs=tinysrgb&w=600' },
+                    { name: 'Batik Modern Jetis', category: 'Traditional Ink', vendor: 'Kriya Batik Sidoarjo', image: 'https://images.pexels.com/photos/1579708/pexels-photo-1579708.jpeg?auto=compress&cs=tinysrgb&w=600' }
+                ],
+                chatHistory: [{ role: 'assistant', content: 'Halo Cak/Nim! Saya <b>Sobat Virtual Fit</b>. Masukkan Tinggi & Berat badanmu, saya bantu hitung ukuran baju yang paling pas untukmu!' }],
+                
+                async sendMessage() {
+                    if (!this.userInput.trim()) return;
+                    const prompt = this.userInput;
+                    this.chatHistory.push({ role: 'user', content: prompt });
+                    this.userInput = ''; this.isTyping = true;
+
+                    try {
+                        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                            method: "POST",
+                            headers: { "Authorization": "Bearer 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", "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                model: "llama3-8b-8192",
+                                messages: [
+                                    { role: "system", content: "Anda Sobat Virtual Fit Sidoarjo. Gunakan standar ukuran lokal Indonesia: S (TB 150-160, BB 45-55), M (160-170, 55-65), L (170-180, 65-75), XL (>180, >75). Berikan saran potongan (Fit). Gunakan bahasa ramah Sidoarjo." },
+                                    { role: "user", content: prompt }
+                                ]
+                            })
+                        });
+                        const data = await response.json();
+                        let aiResponse = data.choices[0].message.content;
+
+                        const processed = aiResponse
+                            .replace(/S|M|L|XL/g, (match) => `<span class="size-highlight">${match}</span>`)
+                            .replace(/\n/g, "<br>");
+
+                        this.chatHistory.push({ role: 'assistant', content: processed });
+                    } catch (e) {
+                        this.chatHistory.push({ role: 'assistant', content: "Waduh Nim, meteran AI saya lagi nyelip. Coba lagi ya!" });
+                    } finally { 
+                        this.isTyping = false; 
+                        setTimeout(() => { document.getElementById('chat-container').scrollTop = 9999; }, 100); 
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Produk - SOBAT AI Sidoarjo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #020202; color: #fff; overflow-x: hidden; scroll-behavior: smooth; }
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .text-gradient { background: linear-gradient(90deg, #ff3333, #ffd700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .glow-red { box-shadow: 0 0 50px rgba(239, 68, 68, 0.1); }
+        .qris-container { background: white; padding: 20px; border-radius: 2rem; display: inline-block; }
+        .payment-btn:hover { border-color: #ef4444; background: rgba(239, 68, 68, 0.05); }
+
+        /* ANIMASI NOTIFIKASI PUSH */
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .push-notification { animation: slideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(15px); border: 1px solid rgba(239, 68, 68, 0.3); z-index: 1000; }
+        
+        .chat-scroll::-webkit-scrollbar { width: 3px; }
+        .size-highlight { background: #eab308; color: #000; padding: 2px 6px; border-radius: 4px; font-weight: 900; }
+    </style>
+</head>
+<body x-data="productDetailEngine()" onload="initProductDetail()">
+
+    <nav class="fixed w-full z-50 p-6">
+        <div class="max-w-7xl mx-auto glass p-4 flex justify-between items-center rounded-full shadow-2xl">
+            <button onclick="history.back()" class="flex items-center space-x-2 pl-4 text-gray-400 hover:text-white transition group">
+                <i class="fas fa-arrow-left group-hover:-translate-x-1 transition"></i>
+                <span class="text-[10px] font-black uppercase tracking-widest italic">Kembali</span>
+            </button>
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center shadow-lg"><i class="fas fa-elephant text-white text-xs"></i></div>
+                <span class="text-sm font-black italic uppercase">SOBAT <span class="text-red-600">DETAIL</span></span>
+            </div>
+            <div class="pr-4"><i class="fas fa-share-nodes text-gray-400 cursor-pointer hover:text-white transition"></i></div>
+        </div>
+    </nav>
+
+    <main class="pt-32 pb-20 px-6 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-start">
+            
+            <div class="sticky top-32">
+                <div class="glass rounded-[4rem] aspect-square flex items-center justify-center border-red-500/10 relative overflow-hidden group shadow-2xl">
+                    <img id="main-product-img" src="" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                    <div id="img-placeholder" class="hidden flex flex-col items-center">
+                        <i class="fas fa-box-open text-9xl text-white/5 mb-4"></i>
+                        <span class="text-[10px] text-gray-600 uppercase font-black italic">Foto Belum Tersedia</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-10">
+                <div class="border-b border-white/5 pb-8">
+                    <span id="display-vendor" class="text-red-600 text-[11px] font-black uppercase tracking-[0.4em] mb-4 block italic">---</span>
+                    <h1 id="display-name" class="text-5xl md:text-7xl font-black uppercase italic tracking-tighter mb-4 leading-none">Memuat...</h1>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex text-yellow-500 text-xs">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <span class="text-gray-500 text-[10px] font-bold uppercase tracking-widest italic">(4.8/5.0) Suara Warga</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-6">
+                    <div class="glass p-10 rounded-[3.5rem] border-white/5 glow-red flex-1">
+                        <p class="text-[10px] font-black uppercase text-gray-500 tracking-widest mb-3 italic">Harga Solidaritas</p>
+                        <h2 id="display-price" class="text-6xl font-black text-gradient italic tracking-tighter leading-none">Rp 0</h2>
+                    </div>
+                    
+                    <div x-show="isGaya" x-cloak>
+                        <button @click="openVirtualFit()" class="group flex items-center space-x-4 bg-yellow-500/10 border border-yellow-500/30 p-6 rounded-[2.5rem] hover:bg-yellow-500 transition-all duration-500 shadow-xl shadow-yellow-900/20">
+                            <i class="fas fa-ruler-combined text-2xl text-yellow-500 group-hover:text-black transition"></i>
+                            <div class="text-left">
+                                <span class="block text-[8px] font-black uppercase tracking-widest text-yellow-500 group-hover:text-black">Sobat Virtual Fit</span>
+                                <span class="block text-[10px] font-bold text-white group-hover:text-black italic leading-none">Cek Ukuranmu</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <p class="text-gray-400 text-lg leading-relaxed font-light italic border-l-4 border-red-600 pl-6">Mendukung produk ini berarti memperkuat kemandirian ekonomi tetangga kita di Sidoarjo. Gotong royong, maju bareng!</p>
+
+                <div class="space-y-4">
+                    <p class="text-[10px] font-black uppercase text-gray-500 tracking-widest italic">Pilih Metode Pembayaran:</p>
+                    <div class="grid grid-cols-4 gap-4">
+                        <template x-for="method in ['OVO', 'DANA', 'GOPAY', 'BANK']">
+                            <button @click="paymentMethod = method; updatePayment(method)" 
+                                    :class="paymentMethod === method ? 'border-red-600 bg-red-600/10' : 'border-white/5'"
+                                    class="glass p-5 rounded-2xl border transition flex items-center justify-center hover:border-red-600">
+                                <span class="text-[10px] font-black italic uppercase text-white" x-text="method"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-6 pt-6">
+                    <button @click="showQRIS = true" class="flex-1 bg-red-600 text-white py-8 rounded-[2.5rem] font-black uppercase text-xs tracking-[0.2em] shadow-2xl shadow-red-900/30 hover:bg-white hover:text-black transition-all duration-500">
+                        <i class="fas fa-qrcode mr-3"></i> Checkout Sekarang
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-32 border-t border-white/5 pt-16">
+            <h3 class="text-3xl font-black uppercase italic mb-16 tracking-tighter"><i class="fas fa-star text-yellow-500 mr-4"></i>Suara <span class="text-red-600">Warga</span></h3>
+            <div id="reviews-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+        </div>
+    </main>
+
+    <div x-show="showQRIS" x-transition x-cloak class="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/95 backdrop-blur-xl">
+        <div class="glass max-w-sm w-full p-10 rounded-[4rem] text-center border-red-500/30 relative">
+            <button @click="showQRIS = false" class="absolute top-8 right-10 text-gray-500 hover:text-white transition"><i class="fas fa-times"></i></button>
+            <h3 class="text-xl font-black uppercase italic mb-2 tracking-tighter italic text-white">Sistem <span class="text-red-600">QRIS</span></h3>
+            <p id="payment-status-text" class="text-[9px] text-gray-500 uppercase tracking-widest mb-8 italic" x-text="'Menunggu Pembayaran via ' + paymentMethod"></p>
+            <div class="qris-container mb-8 glow-red"><img id="qris-image" src="" alt="QRIS Code" class="w-48 h-48"></div>
+            <div class="space-y-2 mb-10 text-white">
+                <p class="text-[10px] font-black uppercase tracking-widest" id="qris-product-name">---</p>
+                <p class="text-2xl font-black text-red-600 italic tracking-tighter" id="qris-product-price">Rp 0</p>
+            </div>
+            <button onclick="confirmPayment()" class="w-full bg-green-600 py-6 rounded-3xl font-black uppercase text-[10px] tracking-widest shadow-2xl hover:bg-green-700 transition-all">Konfirmasi Bayar</button>
+        </div>
+    </div>
+
+    <div class="fixed bottom-10 right-10 z-[100]">
+        <button @click="chatOpen = !chatOpen" class="w-20 h-20 bg-red-600 rounded-[2.5rem] shadow-2xl flex items-center justify-center hover:scale-110 transition shadow-red-900/40">
+            <i class="fas fa-brain text-3xl text-white"></i>
+        </button>
+        <div x-show="chatOpen" x-transition x-cloak class="absolute bottom-28 right-0 glass bg-black/95 w-[420px] h-[650px] rounded-[3.5rem] shadow-2xl flex flex-col overflow-hidden border-red-500/20">
+            <div class="bg-red-600 p-8 flex justify-between items-center text-white font-black italic uppercase text-[10px] tracking-widest">
+                <span><i class="fas fa-brain mr-2"></i> Sobat Pintar (AI Consult)</span>
+                <button @click="chatOpen = false"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="flex-1 p-8 space-y-4 overflow-y-auto chat-scroll text-[11px]" id="chat-container">
+                <template x-for="msg in chatHistory">
+                    <div :class="msg.role === 'assistant' ? 'text-left' : 'text-right'">
+                        <div :class="msg.role === 'assistant' ? 'bg-white/5 border border-white/10' : 'bg-red-600'" class="inline-block p-5 rounded-2xl max-w-[85%] text-white" x-html="msg.content"></div>
+                    </div>
+                </template>
+                <div x-show="isTyping" class="text-left"><span class="animate-pulse text-red-500 font-bold italic text-[10px]">Menganalisis Kebutuhan...</span></div>
+            </div>
+            <div class="p-8 border-t border-white/5 bg-white/[0.02]">
+                <input type="text" x-model="userInput" @keyup.enter="sendMessage()" placeholder="Tanya Strategi atau Cek Ukuran..." class="w-full bg-white/5 border border-white/10 rounded-2xl py-5 px-6 text-[11px] outline-none focus:border-red-600 text-white">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function productDetailEngine() {
+            return {
+                showQRIS: false, paymentMethod: 'OVO', chatOpen: false, userInput: '', isTyping: false, isGaya: false,
+                chatHistory: [{ role: 'assistant', content: 'Halo Cak! Ada yang bisa saya bantu terkait produk ini?' }],
+                
+                openVirtualFit() {
+                    this.chatOpen = true;
+                    this.userInput = "Halo Sobat Virtual Fit, tolong bantu cek ukuran yang pas untuk produk " + document.getElementById('display-name').innerText + ". Tinggi badan saya ... cm dan berat saya ... kg";
+                    setTimeout(() => document.querySelector('input[x-model="userInput"]').focus(), 500);
+                },
+
+                async sendMessage() {
+                    if (!this.userInput.trim()) return;
+                    const prompt = this.userInput;
+                    this.chatHistory.push({ role: 'user', content: prompt });
+                    this.userInput = ''; this.isTyping = true;
+                    
+                    const productName = document.getElementById('display-name').innerText;
+
+                    try {
+                        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                            method: "POST",
+                            headers: { "Authorization": "Bearer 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", "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                model: "llama3-8b-8192",
+                                messages: [
+                                    { role: "system", content: `Anda adalah Sobat Virtual Fit. User sedang melihat produk: ${productName}. TUGAS: Berikan rekomendasi ukuran (S/M/L/XL) berdasarkan TB/BB yang diinput user. Jelaskan kecocokannya dengan model ini. Gunakan logat ramah Sidoarjo (Cak/Nim).` },
+                                    { role: "user", content: prompt }
+                                ]
+                            })
+                        });
+                        const data = await response.json();
+                        let aiResponse = data.choices[0].message.content;
+                        const processed = aiResponse.replace(/S|M|L|XL/g, (m) => `<span class="size-highlight">${m}</span>`).replace(/\n/g, "<br>");
+                        this.chatHistory.push({ role: 'assistant', content: processed });
+                    } catch (e) {
+                        this.chatHistory.push({ role: 'assistant', content: "Duh Cak, sinyal AI saya terganggu. Coba lagi ya!" });
+                    } finally {
+                        this.isTyping = false;
+                        setTimeout(() => { document.getElementById('chat-container').scrollTop = 9999; }, 100);
+                    }
+                }
+            }
+        }
+
+        function initProductDetail() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const name = urlParams.get('item') || "Produk Pilihan";
+            const price = urlParams.get('price') || "0";
+            const vendor = urlParams.get('vendor') || "Mitra SOBAT AI";
+
+            const inventory = JSON.parse(localStorage.getItem('global_inventory')) || [];
+            const itemData = inventory.find(i => i.nama === name);
+            
+            // CEK KATEGORI GAYA UNTUK VIRTUAL FIT
+            if (itemData && itemData.circle === 'Gaya') {
+                // Akses instance Alpine untuk ubah status isGaya
+                const alpineData = document.body.__x.$data;
+                alpineData.isGaya = true;
+            }
+
+            const mainImg = document.getElementById('main-product-img');
+            const placeholder = document.getElementById('img-placeholder');
+
+            if(itemData && itemData.image) {
+                mainImg.src = itemData.image;
+                mainImg.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+            } else {
+                mainImg.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+            }
+
+            document.getElementById('display-name').innerText = name;
+            document.getElementById('display-price').innerText = "Rp " + Number(price).toLocaleString();
+            document.getElementById('display-vendor').innerText = "Oleh: " + vendor;
+            document.getElementById('qris-product-name').innerText = name;
+            document.getElementById('qris-product-price').innerText = "Rp " + Number(price).toLocaleString();
+            
+            updatePayment("OVO");
+            loadReviews(name);
+        }
+
+        function updatePayment(method) {
+            const name = document.getElementById('display-name').innerText;
+            const price = document.getElementById('display-price').innerText.replace('Rp ', '').replace(/,/g, '');
+            const qrisImg = document.getElementById('qris-image');
+            const qrData = `PAY-SOBAT-${method}-${name.replace(/\s/g, '-')}-${price}`;
+            qrisImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${qrData}`;
+        }
+
+        function loadReviews(itemName) {
+            const allReviews = JSON.parse(localStorage.getItem('global_reviews')) || [];
+            const filtered = allReviews.filter(r => r.item === itemName);
+            const container = document.getElementById('reviews-container');
+            if(filtered.length === 0) {
+                container.innerHTML = `<p class="col-span-3 text-gray-500 italic text-sm">Belum ada ulasan warga. Yuk jadi yang pertama!</p>`;
+                return;
+            }
+            container.innerHTML = filtered.map(r => `
+                <div class="glass p-10 rounded-[3rem] border-white/5">
+                    <div class="flex text-yellow-500 text-[10px] mb-6 space-x-1">${'<i class="fas fa-star"></i>'.repeat(r.rating)}</div>
+                    <p class="text-sm italic text-white mb-6 leading-relaxed">"${r.comment}"</p>
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-[10px] font-black">${r.user[0]}</div>
+                        <span class="text-[9px] font-black uppercase tracking-widest text-gray-500">${r.user}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showPushNotification(amount) {
+            const container = document.createElement('div');
+            container.className = "fixed top-10 right-10 flex flex-col gap-4";
+            document.body.appendChild(container);
+            const toast = document.createElement('div');
+            toast.className = "push-notification p-8 rounded-[2rem] flex items-center space-x-6 shadow-2xl min-w-[350px]";
+            toast.innerHTML = `
+                <div class="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center animate-bounce shadow-lg shadow-green-900/40"><i class="fas fa-check-circle text-white text-xl"></i></div>
+                <div>
+                    <p class="text-[9px] font-black uppercase tracking-widest text-gray-400 italic text-left">Transaksi Berhasil</p>
+                    <h5 class="text-base font-black text-white italic leading-tight">Dana Masuk ke UMKM: <span class="text-green-500">${amount}</span></h5>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; toast.style.transition = 'all 0.5s ease';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        function confirmPayment() {
+            const priceLabel = document.getElementById('display-price').innerText;
+            showPushNotification(priceLabel);
+            setTimeout(() => {
+                const name = document.getElementById('display-name').innerText;
+                const cleanPrice = priceLabel.replace('Rp ', '').replace(/,/g, '');
+                const vendor = document.getElementById('display-vendor').innerText.replace('Oleh: ', '');
+                window.location.href = `invoice.html?item=${encodeURIComponent(name)}&price=${encodeURIComponent(cleanPrice)}&vendor=${encodeURIComponent(vendor)}`;
+            }, 2500);
+        }
+    </script>
+</body>
+</html>

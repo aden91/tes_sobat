@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Master Admin - SOBAT AI Sidoarjo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #020202; color: #fff; font-family: 'Inter', sans-serif; }
+        .glass-panel { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); }
+    </style>
+</head>
+<body class="flex">
+    <div class="w-20 min-h-screen glass-panel flex flex-col items-center py-8 space-y-8">
+        <i class="fas fa-elephant text-red-600 text-2xl"></i>
+        <i class="fas fa-grid-2 text-gray-500 hover:text-white cursor-pointer"></i>
+        <i class="fas fa-users text-gray-500 hover:text-white cursor-pointer"></i>
+        <i class="fas fa-wallet text-gray-500 hover:text-white cursor-pointer"></i>
+    </div>
+
+    <main class="flex-1 p-10">
+        <header class="flex justify-between items-center mb-12">
+            <h1 class="text-2xl font-bold tracking-tighter uppercase">Master Control <span class="text-red-600">SOBAT AI</span></h1>
+            <div class="glass-panel px-6 py-2 rounded-full text-xs font-mono text-red-500">Live: Monitoring Sidoarjo</div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+            <div class="glass-panel p-6 rounded-3xl">
+                <p class="text-gray-500 text-[10px] uppercase font-bold tracking-widest">Total Mitra UMKM</p>
+                <h2 class="text-3xl font-black mt-2">1,240</h2>
+            </div>
+            <div class="glass-panel p-6 rounded-3xl border-red-500/20">
+                <p class="text-gray-500 text-[10px] uppercase font-bold tracking-widest">Volume Transaksi</p>
+                <h2 class="text-3xl font-black mt-2 text-red-500">Rp 450M</h2>
+            </div>
+            </div>
+
+        <div class="glass-panel rounded-[2rem] overflow-hidden">
+            <div class="p-6 border-b border-white/5 font-bold italic">Persetujuan Mitra Baru</div>
+            <table class="w-full text-left text-sm">
+                <tr class="text-gray-500 border-b border-white/5 uppercase text-[10px] tracking-widest">
+                    <th class="p-6">Nama Usaha</th>
+                    <th class="p-6">Kategori</th>
+                    <th class="p-6">Wilayah</th>
+                    <th class="p-6">Aksi</th>
+                </tr>
+                <tr class="border-b border-white/5">
+                    <td class="p-6 font-bold text-red-500">Bengkel Bubut Delta</td>
+                    <td class="p-6">SOBAT Karya</td>
+                    <td class="p-6 italic">Kec. Krian</td>
+                    <td class="p-6"><button class="text-xs bg-white text-black px-4 py-1 rounded-full font-bold">Approve</button></td>
+                </tr>
+            </table>
+        </div>
+    </main>
+</body>
+</html>
